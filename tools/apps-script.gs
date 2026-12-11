@@ -32,6 +32,23 @@ function apply(db, op) {
   // 담당(who)과 날짜(date)는 안 정했으면 빈 값
   var who = db.members.indexOf(op.who) >= 0 ? op.who : '';
   var date = op.date === undefined ? op.today : /^\d{4}-\d{2}-\d{2}$/.test(op.date) ? op.date : '';
+  // 필수 항목: 리더가 정하고 매일 새로 체크한다. done = { 날짜: [체크한 이름] }
+  if (!db.musts) db.musts = [{ id: 'log', text: '개인 작업 일지', each: true, done: {} }];
+  if (db.members.indexOf(db.leader) < 0) db.leader = '';
+  var lead = !!db.leader && op.by === db.leader;
+  if (op.type === 'setLeader' && !db.leader && db.members.indexOf(op.name) >= 0) db.leader = op.name;
+  if (op.type === 'dropLeader' && lead) db.leader = '';
+  if (op.type === 'addMust' && lead && text && db.musts.length < 10 && !db.musts.some(function (m) { return m.text === text; }))
+    db.musts.push({ id: String(op.id), text: text, each: !!op.each, done: {} });
+  if (op.type === 'delMust' && lead) db.musts = db.musts.filter(function (m) { return m.id !== op.id; });
+  if (op.type === 'mustToggle' && db.members.indexOf(op.me) >= 0) db.musts.forEach(function (m) {
+    if (m.id !== op.id) return;
+    var list = m.done[op.today] || [];
+    // 각자: 내 체크만 바꿈. 팀에서 한 번: 먼저 한 사람 이름을 남기고, 끄면 비움
+    if (m.each) { list = list.filter(function (n) { return n !== op.me; }); if (op.done) list.push(op.me); }
+    else list = !op.done ? [] : list.length ? list : [op.me];
+    if (list.length) m.done[op.today] = list; else delete m.done[op.today];
+  });
   if (op.type === 'addMember' && name && db.members.indexOf(name) < 0 && db.members.length < 10) db.members.push(name);
   if (op.type === 'delMember') {
     db.members = db.members.filter(function (m) { return m !== op.name; });
@@ -49,6 +66,7 @@ function apply(db, op) {
   if (op.today) {
     var old = new Date(Date.parse(op.today) - 60 * 86400000).toISOString().slice(0, 10);
     db.items = db.items.filter(function (i) { return !i.done || i.done >= old; });
+    db.musts.forEach(function (m) { for (var d in m.done) if (d < old) delete m.done[d]; });
   }
   return db;
 }

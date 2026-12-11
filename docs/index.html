@@ -89,6 +89,13 @@ input:focus,textarea:focus{border-color:var(--acc);outline:none}
 .who span{flex:1;height:6px;border-radius:999px;background:var(--bg);overflow:hidden}
 .who span i{display:block;height:100%;background:var(--acc)}.who.all span i{background:var(--ok)}
 .who small{flex:none;width:32px;text-align:right;font-size:13px;color:var(--sub)}
+/* 필수 */
+.tag.must{background:#fff1e0;color:var(--late);margin-right:4px}
+.leader{margin-top:8px}.leader .seg2{margin:8px 0 0}.leader>.btn{padding:0}.leader .task label{cursor:default}
+.mstat{padding:0 0 10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.mstat div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mstat span{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--bg);color:var(--sub)}
+.mstat span.yes{background:var(--ok-soft);color:#0d6e3a}
 /* 일정 */
 select,input[type=date]{width:100%;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px;font:500 15px Pretendard,system-ui,sans-serif;color:var(--ink)}
 .pform{display:grid;grid-template-columns:minmax(0,1fr) 160px 180px auto;gap:12px;align-items:end;padding:16px 24px}
@@ -490,6 +497,23 @@ function apply(db, op) {
   // 담당(who)과 날짜(date)는 안 정했으면 빈 값
   var who = db.members.indexOf(op.who) >= 0 ? op.who : '';
   var date = op.date === undefined ? op.today : /^\d{4}-\d{2}-\d{2}$/.test(op.date) ? op.date : '';
+  // 필수 항목: 리더가 정하고 매일 새로 체크한다. done = { 날짜: [체크한 이름] }
+  if (!db.musts) db.musts = [{ id: 'log', text: '개인 작업 일지', each: true, done: {} }];
+  if (db.members.indexOf(db.leader) < 0) db.leader = '';
+  var lead = !!db.leader && op.by === db.leader;
+  if (op.type === 'setLeader' && !db.leader && db.members.indexOf(op.name) >= 0) db.leader = op.name;
+  if (op.type === 'dropLeader' && lead) db.leader = '';
+  if (op.type === 'addMust' && lead && text && db.musts.length < 10 && !db.musts.some(function (m) { return m.text === text; }))
+    db.musts.push({ id: String(op.id), text: text, each: !!op.each, done: {} });
+  if (op.type === 'delMust' && lead) db.musts = db.musts.filter(function (m) { return m.id !== op.id; });
+  if (op.type === 'mustToggle' && db.members.indexOf(op.me) >= 0) db.musts.forEach(function (m) {
+    if (m.id !== op.id) return;
+    var list = m.done[op.today] || [];
+    // 각자: 내 체크만 바꿈. 팀에서 한 번: 먼저 한 사람 이름을 남기고, 끄면 비움
+    if (m.each) { list = list.filter(function (n) { return n !== op.me; }); if (op.done) list.push(op.me); }
+    else list = !op.done ? [] : list.length ? list : [op.me];
+    if (list.length) m.done[op.today] = list; else delete m.done[op.today];
+  });
   if (op.type === 'addMember' && name && db.members.indexOf(name) < 0 && db.members.length < 10) db.members.push(name);
   if (op.type === 'delMember') {
     db.members = db.members.filter(function (m) { return m !== op.name; });
@@ -507,12 +531,15 @@ function apply(db, op) {
   if (op.today) {
     var old = new Date(Date.parse(op.today) - 60 * 86400000).toISOString().slice(0, 10);
     db.items = db.items.filter(function (i) { return !i.done || i.done >= old; });
+    db.musts.forEach(function (m) { for (var d in m.done) if (d < old) delete m.done[d]; });
   }
   return db;
 }
 // 팀 날짜는 항상 한국 시간
 const day=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
 let db=JSON.parse(store.get('yb:board')||'{}'), message='';
+// 서버가 필수 항목을 아는 새 버전일 때만 필수 기능을 보여준다
+let ready=!SYNC;
 // 팀 공유: 못 보낸 변경은 남겨 두었다가 순서대로 다시 보낸다(요청은 한 번에 하나씩)
 const pending=JSON.parse(store.get('yb:pending')||'[]');
 const savePending=()=>store.set('yb:pending',JSON.stringify(pending));
@@ -530,7 +557,7 @@ async function sync(){
       const r=await (await fetch(SYNC,{method:'POST',body:JSON.stringify({code:store.get('yb:code'),op})})).json();
       if(r.error){message='code';break}
       if(op===pending[0]){pending.shift();savePending()}
-      db=pending.reduce((d,o)=>apply(d,o),r.db);message='';
+      ready=!!r.db.musts;db=pending.reduce((d,o)=>apply(d,o),r.db);message='';
     }while(pending.length);
   }catch(e){message='net'}
   drawBoard();
@@ -555,12 +582,18 @@ addEventListener('click',()=>tip(false));
 const QUICK=['개인 작업 일지','회의록 올리기','실험 계획서','후보 모델 조사','평가 질문 만들기'];
 const uid=()=>Date.now()+''+Math.random().toString(36).slice(2,6);
 // 오늘 목록 = 날짜가 오늘까지인 안 끝난 것 + 오늘 것·오늘 끝낸 것. 미래·날짜 미정은 일정에만 보인다.
-const todayOf=who=>(db.items||[]).filter(i=>i.who===who&&(i.date===day()||(i.done?i.done===day():i.date&&i.date<day())));
+const todayOf=who=>(db.items||[]).filter(i=>i.who===who&&(i.date===day()||(i.done?i.done===day():i.date&&i.date<day()))&&!musts().some(m=>m.text===i.text));
 const md=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8));
 const addDays=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
 const monday=d=>addDays(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7));
 let adding=false, managing=false;
-const draft={task:'',name:'',code:''};
+const draft={task:'',name:'',code:'',must:''};
+let setting=false, mustEach=true;
+const musts=()=>ready?db.musts||[]:[];
+const checked=m=>m.done[day()]||[];
+const mustDone=(m,who)=>m.each?checked(m).includes(who):checked(m).length>0;
+// 이름 한 사람의 오늘 목록: [글, 끝냈는지]. 팀에서 한 번인 것은 개인 몫에서 뺀다
+const doneList=who=>[...musts().filter(m=>m.each).map(m=>[m.text,mustDone(m,who)]),...todayOf(who).map(t=>[t.text,!!t.done])];
 function inputForm(kind,placeholder,label,onText,cls){
   const f=el('form',null,{className:cls||''}), i=el('input',null,{type:kind==='code'?'password':'text',placeholder,value:draft[kind],maxLength:kind==='name'?12:80});
   i.dataset.k2=kind;i.setAttribute('aria-label',placeholder);i.oninput=()=>draft[kind]=i.value;
@@ -574,8 +607,9 @@ function drawBoard(){
   const box=$('#board'), members=db.members||[], focused=document.activeElement&&document.activeElement.dataset.k2;
   let me=store.get('yb:me');if(!members.includes(me))me='';
   if(!members.length)managing=false;
-  const mine=me?todayOf(me):[], n=mine.filter(i=>i.done).length, all=mine.length>0&&n===mine.length;
-  const head=el('div',null,{className:'head'}), count=el('small',all?'오늘 할 일 끝':mine.length?`${mine.length}개 중 ${n}개`:'');
+  const mine=me?todayOf(me):[], must=me?musts():[], total=mine.length+must.length;
+  const n=mine.filter(i=>i.done).length+must.filter(m=>mustDone(m,me)).length, all=total>0&&n===total;
+  const head=el('div',null,{className:'head'}), count=el('small',all?'오늘 할 일 끝':total?`${total}개 중 ${n}개`:'');
   if(all)count.style.color='var(--ok)';
   head.append(el('h1','오늘 올릴 것'),count);
   const kids=[head];
@@ -599,12 +633,16 @@ function drawBoard(){
     if(!me)kids.push(empty('내 이름을 눌러주세요','이름을 고르면 오늘 할 일이 보여요.'));
     else{
       const add=text=>send({type:'add',who:me,text,id:uid()});
-      const left=QUICK.filter(q=>!mine.some(t=>t.text===q));
+      const left=QUICK.filter(q=>!mine.some(t=>t.text===q)&&!must.some(m=>m.text===q));
       const quick=el('div',null,{className:'quick'+(mine.length?'':' big')});
       quick.append(...left.map(q=>button('+ '+q,'',()=>add(q))));
-      if(!mine.length)kids.push(empty('오늘 올릴 것이 아직 없어요','아래에서 골라 넣거나 직접 적어보세요.'));
+      if(!total)kids.push(empty('오늘 올릴 것이 아직 없어요','아래에서 골라 넣거나 직접 적어보세요.'));
       else{
         const list=el('div',null,{className:'list'});
+        list.append(...must.map(m=>{
+          const done=mustDone(m,me), row=el('div',null,{className:'task'+(done?' done':'')}), label=el('label');
+          label.append(el('input',null,{type:'checkbox',checked:done,onchange:e=>send({type:'mustToggle',id:m.id,me,done:e.target.checked})}),el('span',m.text));
+          row.append(label,el('b',m.each?'필수':done?checked(m)[0]+' 완료':'필수 · 팀에서 한 번',{className:'tag must'}));return row}));
         list.append(...mine.map(t=>{
           const row=el('div',null,{className:'task'+(t.done?' done':'')}), label=el('label');
           label.append(el('input',null,{type:'checkbox',checked:!!t.done,onchange:e=>send({type:'toggle',id:t.id,done:e.target.checked})}),el('span',t.text));
@@ -614,10 +652,11 @@ function drawBoard(){
         kids.push(list);
       }
       kids.push(inputForm('task','할 일을 적고 Enter','추가',add,'add'));
-      if(left.length)kids.push(quick);
-      if(mine.length){
+      if(left.length&&!(setting&&db.leader===me))kids.push(quick);
+      if(ready)kids.push(leaderBox(me));
+      if(total){
         const foot=el('div',null,{className:'foot'});
-        const copy=button('오늘 작업 일지 복사','btn'+(all?' main':''),()=>copyWith(copy,`## ${day()} ${me} 작업 일지\n\n`+mine.map(t=>`- [${t.done?'x':' '}] ${t.text}`).join('\n')+'\n\n- 막힌 점: \n- 어떻게 풀었나: \n'));
+        const copy=button('오늘 작업 일지 복사','btn'+(all?' main':''),()=>copyWith(copy,`## ${day()} ${me} 작업 일지\n\n`+[...must.filter(m=>m.each||checked(m).includes(me)).map(m=>[m.text,mustDone(m,me)]),...mine.map(t=>[t.text,!!t.done])].map(([text,done])=>`- [${done?'x':' '}] ${text}`).join('\n')+'\n\n- 막힌 점: \n- 어떻게 풀었나: \n'));
         foot.append(el('span','다 하면 일지를 복사해 노션에 붙여넣으세요',{className:'small'}),copy);kids.push(foot);
       }
     }
@@ -628,11 +667,38 @@ function drawBoard(){
   if(focused){const i=box.querySelector('[data-k2="'+focused+'"]');if(i)i.focus()}
 
   const h=el('div',null,{className:'head'});h.append(el('h2','팀 현황'),el('small',SYNC?'오늘 기준':'이 기기 기준'));
-  $('#team').replaceChildren(h,...(members.length?members.map(m=>{
-    const list=todayOf(m), k=list.filter(i=>i.done).length;
+  const status=members.length?musts().map(x=>{
+    const box=el('div',null,{className:'mstat'}), who=el('div');
+    if(x.each)who.append(...members.map(m=>el('span',(mustDone(x,m)?'✓ ':'')+m,{className:mustDone(x,m)?'yes':''})));
+    else who.append(el('span',checked(x).length?'✓ '+checked(x)[0]+' 완료':'아직 아무도 안 했어요',{className:checked(x).length?'yes':''}));
+    box.append(el('b',x.text+(x.each?' · 각자':' · 팀에서 한 번')),who);return box}):[];
+  $('#team').replaceChildren(h,...status,...(members.length?members.map(m=>{
+    const list=doneList(m), k=list.filter(i=>i[1]).length;
     const row=button(null,'who'+(m===me?' on':'')+(list.length&&k===list.length?' all':''),()=>{store.set('yb:me',m);homeTab('todo');drawBoard()});
     const bar=el('span'), fill=el('i');fill.style.width=(list.length?k/list.length*100:0)+'%';bar.append(fill);
     row.append(el('strong',m),bar,el('small',list.length?k+'/'+list.length:'-'));return row}):[el('p','이름을 넣으면 여기에 보여요.',{className:'small'})]));
+}
+
+// 필수 항목 정하기는 리더에게만 보인다
+function leaderBox(me){
+  const box=el('div',null,{className:'leader'});
+  const link=(text,fn)=>button(text,'btn text',fn);
+  if(!db.leader){box.append(link('내가 리더예요 (필수 항목 정하기)',()=>{if(confirm(me+' 님을 리더로 정할까요?'))send({type:'setLeader',name:me})}));return box}
+  if(db.leader!==me){box.append(el('p','필수 항목은 리더 '+db.leader+' 님이 정해요.',{className:'small'}));return box}
+  box.append(link(setting?'필수 정하기 닫기':'필수 항목 정하기',()=>{setting=!setting;drawBoard()}));
+  if(!setting)return box;
+  const add=(text,id)=>send({type:'addMust',by:me,text,each:mustEach,id:id||uid()});
+  for(const m of db.musts){
+    const row=el('div',null,{className:'task'});
+    row.append(el('label',m.text+(m.each?' · 각자':' · 팀에서 한 번')),link('필수 해제',()=>send({type:'delMust',by:me,id:m.id})));box.append(row);
+  }
+  const kind=el('div',null,{className:'seg2'});
+  for(const [each,text] of [[true,'각자 해야 함'],[false,'팀에서 한 번']])kind.append(button(text,mustEach===each?'on':'',()=>{mustEach=each;drawBoard()}));
+  const picks=el('div',null,{className:'quick'});
+  picks.append(...QUICK.filter(q=>!db.musts.some(m=>m.text===q)).map(q=>button('+ '+q,'',()=>add(q))));
+  box.append(el('p','① 누가 하는지 고르고 ② 아래에서 누르거나 적어요',{className:'small'}),kind,picks,inputForm('must','필수로 할 일 적기','필수 지정',text=>add(text),'add'),
+    link('리더 그만두기',()=>{if(confirm('리더를 그만둘까요?'))send({type:'dropLeader',by:me})}));
+  return box;
 }
 
 // 팀 일정: 오늘 할 일과 같은 목록(items)을 날짜별로 보여준다. 한 번만 적으면 된다.
