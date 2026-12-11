@@ -55,12 +55,13 @@ main{flex:1}
 section{padding:36px 0}
 nav a.on{background:var(--acc);color:#fff}
 .hero{padding:44px 0}
+.card ul{margin:0 0 14px;padding-left:20px;font-size:15px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <a class="logo" href="#home">✦ YB 벤치마크</a>
-<nav><a href="#home">홈</a><a href="#start">처음이라면</a><a href="#write">문서 쓰기</a><a href="#run">실험</a><a href="#score">채점</a><a href="#meet">회의록</a><a href="#todo">할 일</a></nav>
+<nav><a href="#home">홈</a><a href="#start">처음이라면</a><a href="#roles">역할</a><a href="#write">문서 쓰기</a><a href="#run">실험</a><a href="#score">채점</a><a href="#meet">회의록</a><a href="#todo">할 일</a></nav>
 </div></header>
 
 <div class="hero" data-page="home"><div class="wrap">
@@ -73,7 +74,7 @@ nav a.on{background:var(--acc);color:#fff}
 <section id="status" data-page="home"><div class="wrap">
 <h2>진행 상황</h2><p class="sub" id="progress">불러오는 중…</p>
 <div class="grid" id="steps"></div>
-<div class="how">역할 분담은 아직 정하기 전이에요. 정해지면 여기에 넣을게요. 그 전에는 파란 테두리의 <b>다음 할 일</b>부터 함께 하면 돼요.</div>
+<div class="how">역할은 <a href="#roles">역할 나누기 초안</a>을 보고 팀에서 정해요. 그 전에는 파란 테두리의 <b>다음 할 일</b>부터 함께 하면 돼요.</div>
 </div></section>
 
 <section id="start" data-page="start"><div class="wrap">
@@ -88,6 +89,18 @@ nav a.on{background:var(--acc);color:#fff}
 <dt>Ollama</dt><dd>내 컴퓨터에서 AI를 돌리는 프로그램</dd>
 <dt>모델</dt><dd>AI의 종류. 두 개를 골라 비교해요</dd>
 <dt>Issue</dt><dd>할 일이나 질문 하나</dd></dl></div>
+</div></section>
+
+<section id="roles" data-page="roles"><div class="wrap">
+<h2>역할 나누기 (초안)</h2><p class="sub">팀 회의에서 정하기 전의 제안이에요. 담당자는 팀에서 정해요.</p>
+<div class="grid">
+<div class="card"><h3>① 리드·요구사항</h3><p>무엇을 고를지 기준을 정하고 팀을 이끌어요.</p><ul><li>Use Case·통과 조건·우선순위 정하기</li><li>회의 진행, 할 일 나누기</li><li>최종 모델 결정</li></ul><p>결과물: 실험 계획서</p><a class="btn" href="#write">문서 쓰기</a></div>
+<div class="card"><h3>② 모델·환경</h3><p>비교할 모델을 고르고 돌아가게 만들어요.</p><ul><li>후보 모델 2개 조사(라이선스·크기)</li><li>Ollama 설치 방법 정리</li><li>호출 코드와 설정 파일</li></ul><p>결과물: 후보 모델 비교 · pyproject.toml</p><a class="btn" href="#write">문서 쓰기</a></div>
+<div class="card"><h3>③ 로컬 실험</h3><p>우리 컴퓨터에서 실험하고 속도를 재요.</p><ul><li>평가 질문 확정</li><li>로컬 40회 실험 돌리기</li><li>결과 올리고 집계 확인</li></ul><p>결과물: 평가 질문 · 로컬 결과</p><a class="btn" href="#run">실험하러 가기</a></div>
+<div class="card"><h3>④ 클라우드 비교</h3><p>같은 질문을 클라우드 AI에도 물어봐요.</p><ul><li>어떤 서비스를 쓸지 정하기</li><li>Cloud 5문항 실행</li><li>속도·비용 비교표 만들기</li></ul><p>결과물: 클라우드 코드 · 클라우드 결과</p><a class="btn" href="#todo">할 일에 남기기</a></div>
+<div class="card"><h3>⑤ 품질 평가·문서</h3><p>답변에 점수를 주고 결과를 정리해요.</p><ul><li>답변 채점(다른 한 명이 같이 확인)</li><li>README와 최종 보고서 정리</li><li>회의록 모으기</li></ul><p>결과물: 채점표 · 최종 보고서</p><a class="btn" href="#score">채점하러 가기</a></div>
+</div>
+<div class="how"><b>모두 함께:</b> 개인 작업 일지 쓰기(필수) · 막힌 것 할 일에 남기기 · API 키는 올리지 않기</div>
 </div></section>
 
 <section id="write" data-page="write"><div class="wrap">
