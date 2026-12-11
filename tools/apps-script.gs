@@ -1,4 +1,4 @@
-// 할 일 체크판 저장소 (Google Apps Script). script.google.com 새 프로젝트에 붙여넣고
+// 할 일·팀 일정 저장소 (Google Apps Script). script.google.com 새 프로젝트에 붙여넣고
 // 아래 비밀번호를 바꾼 뒤: 배포 → 새 배포 → 웹 앱 (실행: 나, 액세스: 모든 사용자)
 // 바꾼 비밀번호는 GitHub 에 올리지 않는다.
 var TEAM_CODE = '여기를-팀-비밀번호로-바꾸기';
@@ -28,18 +28,26 @@ function out(o) {
 
 function apply(db, op) {
   db.members = db.members || []; db.items = db.items || [];
-  var name = String(op.name || '').trim().slice(0, 12), text = String(op.text || '').trim().slice(0, 80);
+  var name = String(op.name || '').trim().slice(0, 12).trim(), text = String(op.text || '').trim().slice(0, 80);
+  // 담당(who)과 날짜(date)는 안 정했으면 빈 값
+  var who = db.members.indexOf(op.who) >= 0 ? op.who : '';
+  var date = op.date === undefined ? op.today : /^\d{4}-\d{2}-\d{2}$/.test(op.date) ? op.date : '';
   if (op.type === 'addMember' && name && db.members.indexOf(name) < 0 && db.members.length < 10) db.members.push(name);
   if (op.type === 'delMember') {
     db.members = db.members.filter(function (m) { return m !== op.name; });
     db.items = db.items.filter(function (i) { return i.who !== op.name; });
   }
-  if (op.type === 'add' && text && db.members.indexOf(op.who) >= 0 && db.items.length < 300)
-    db.items.push({ id: String(op.id), who: op.who, text: text, date: op.today, done: '' });
-  if (op.type === 'toggle') db.items.forEach(function (i) { if (i.id === op.id) i.done = op.done ? op.today : ''; });
+  if (op.type === 'add' && text && db.items.length < 300 && !db.items.some(function (i) { return i.id === String(op.id); }))
+    db.items.push({ id: String(op.id), who: who, text: text, date: date, done: '' });
+  db.items.forEach(function (i) {
+    if (i.id !== op.id) return;
+    if (op.type === 'toggle') i.done = op.done ? op.today : '';
+    if (op.type === 'edit' && text) { i.text = text; i.who = who; i.date = date; }
+  });
   if (op.type === 'del') db.items = db.items.filter(function (i) { return i.id !== op.id; });
+  // 끝낸 지 60일 지난 것만 정리
   if (op.today) {
-    var old = new Date(Date.parse(op.today) - 14 * 86400000).toISOString().slice(0, 10);
+    var old = new Date(Date.parse(op.today) - 60 * 86400000).toISOString().slice(0, 10);
     db.items = db.items.filter(function (i) { return !i.done || i.done >= old; });
   }
   return db;
