@@ -49,28 +49,34 @@ dt{font-weight:700;margin-top:10px}dd{margin:0;color:var(--sub)}
 footer{background:#101b2d;color:#b9c3d3;padding:34px 0;font-size:14px}
 @media(max-width:700px){header .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:6px;gap:2px}nav{width:100%;flex-wrap:wrap}nav a{padding:4px 8px;font-size:14px}section{scroll-margin-top:90px;padding:40px 0}.hero{padding:44px 0}h2{font-size:23px}}
 #run .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+[data-page]{display:none}[data-page].on{display:block}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--tint)}
+main{flex:1}
+section{padding:36px 0}
+nav a.on{background:var(--acc);color:#fff}
+.hero{padding:44px 0}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<a class="logo" href="#top">✦ YB 벤치마크</a>
-<nav><a href="#status">진행 상황</a><a href="#start">처음이라면</a><a href="#write">문서 쓰기</a><a href="#run">실험·채점</a><a href="#meet">회의록</a><a href="#todo">할 일</a></nav>
+<a class="logo" href="#home">✦ YB 벤치마크</a>
+<nav><a href="#home">홈</a><a href="#start">처음이라면</a><a href="#write">문서 쓰기</a><a href="#run">실험</a><a href="#score">채점</a><a href="#meet">회의록</a><a href="#todo">할 일</a></nav>
 </div></header>
 
-<div class="hero" id="top"><div class="wrap">
+<div class="hero" data-page="home"><div class="wrap">
 <h1>우리 컴퓨터 AI와<br>클라우드 AI를 직접 비교해요</h1>
 <p>코딩을 몰라도 괜찮아요. 칸을 채우고 버튼을 누르면 돼요.</p>
 <a class="btn" href="#status">지금 할 일 보기</a><a class="btn ghost" href="#start">처음 왔어요</a>
 </div></div>
 
 <main>
-<section id="status"><div class="wrap">
+<section id="status" data-page="home"><div class="wrap">
 <h2>진행 상황</h2><p class="sub" id="progress">불러오는 중…</p>
 <div class="grid" id="steps"></div>
 <div class="how">역할 분담은 아직 정하기 전이에요. 정해지면 여기에 넣을게요. 그 전에는 파란 테두리의 <b>다음 할 일</b>부터 함께 하면 돼요.</div>
 </div></section>
 
-<section class="tint" id="start"><div class="wrap">
+<section id="start" data-page="start"><div class="wrap">
 <h2>처음이라면</h2><p class="sub">세 가지만 하면 바로 참여할 수 있어요.</p>
 <div class="grid">
 <div class="card"><div class="num">1</div><h3>GitHub 초대 수락</h3><p>GitHub에 로그인한 뒤 초대를 받아주세요. 그래야 저장할 수 있어요.</p><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark/invitations" target="_blank" rel="noopener">초대 확인</a></div>
@@ -84,7 +90,7 @@ footer{background:#101b2d;color:#b9c3d3;padding:34px 0;font-size:14px}
 <dt>Issue</dt><dd>할 일이나 질문 하나</dd></dl></div>
 </div></section>
 
-<section id="write"><div class="wrap">
+<section id="write" data-page="write"><div class="wrap">
 <h2>문서 쓰기</h2><p class="sub">칸만 채우면 문서 모양은 알아서 만들어져요.</p>
 <div class="row" id="docTabs"></div>
 <div class="card panel">
@@ -95,7 +101,7 @@ footer{background:#101b2d;color:#b9c3d3;padding:34px 0;font-size:14px}
 </div>
 </div></section>
 
-<section class="tint" id="run"><div class="wrap">
+<section id="run" data-page="run"><div class="wrap">
 <h2>실험 자동 실행</h2>
 <p class="sub">질문을 하나씩 넣고 시간을 재는 일을 코드가 대신해요. 처음 한 번만 준비하면 돼요.</p>
 <div class="grid"><div class="card"><div class="num">1</div><div><b>Ollama 설치</b><p>내 컴퓨터에서 AI 모델을 돌리는 프로그램이에요.</p><a class="btn" href="https://ollama.com/download" target="_blank" rel="noopener">설치 페이지 열기</a></div></div>
@@ -107,7 +113,11 @@ footer{background:#101b2d;color:#b9c3d3;padding:34px 0;font-size:14px}
 <p style="margin-top:10px">압축을 푼 폴더를 열고, 위쪽 주소 칸에 <b>powershell</b>을 치고 Enter → 붙여넣고 Enter.</p></div></div>
 <div class="card"><div class="num">4</div><div><b>결과 올리기</b><p><b>results</b> 폴더에 생긴 파일 2개를 끌어다 놓고 Commit changes.</p><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark/upload/main/results" target="_blank" rel="noopener">결과 올리는 화면</a></div></div>
 
-</div><h2 id="score" style="margin-top:44px;scroll-margin-top:90px">답변 채점하기</h2>
+</div>
+</div></section>
+
+<section id="score" data-page="score"><div class="wrap">
+<h2>답변 채점하기</h2>
 <div class="card panel">
 <p class="sub">results 폴더의 <b>local_results.jsonl</b>을 고르면 답변이 하나씩 나와요. 공정하게 하려고 모델 이름은 가려요.</p>
 <p><input type="file" id="file" accept=".jsonl"></p>
@@ -115,7 +125,7 @@ footer{background:#101b2d;color:#b9c3d3;padding:34px 0;font-size:14px}
 </div>
 </div></section>
 
-<section id="meet"><div class="wrap">
+<section id="meet" data-page="meet"><div class="wrap">
 <h2>회의록</h2><p class="sub">매일 15분. 채우고 복사해서 팀 노션에 붙여넣으세요. 입력한 내용은 내 기기에만 남아요.</p>
 <div class="card panel">
 <label>팀원별 한 줄 <small>이름 / 어제 한 일 / 오늘 할 일 / 막힌 것</small><textarea data-k="rows" placeholder="홍길동 / 자료 조사 / 코드 작성 / 없음"></textarea></label>
@@ -128,7 +138,7 @@ footer{background:#101b2d;color:#b9c3d3;padding:34px 0;font-size:14px}
 </div>
 </div></section>
 
-<section class="tint" id="todo"><div class="wrap">
+<section id="todo" data-page="todo"><div class="wrap">
 <h2>팀 할 일</h2><p class="sub">끝난 일은 눌러서 열고 <b>Close issue</b>. 제목에 실명은 쓰지 않아요.</p>
 <p><a class="btn main" id="newIssue" target="_blank" rel="noopener">＋ 할 일 추가</a></p>
 <h3>남은 일</h3><ul class="list" id="open"></ul>
@@ -202,6 +212,15 @@ $('#publish').onclick=e=>{
   if(!Object.values(v).some(Boolean)){e.preventDefault();$('#copiedDoc').textContent='먼저 칸을 채워주세요.';return}
   navigator.clipboard.writeText(DOCS[doc].make(v)).then(()=>$('#copiedDoc').textContent='복사했어요. 새로 열린 화면에서 ②번을 하세요.',()=>$('#copiedDoc').textContent='복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.');
 };
+
+// 메뉴를 누르면 그 화면만 보여준다
+function show(){
+  const h=location.hash.slice(1), page=document.querySelector('[data-page="'+h+'"]')?h:'home';
+  document.querySelectorAll('[data-page]').forEach(e=>e.classList.toggle('on',e.dataset.page===page));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page));
+  if(h!=='status')scrollTo({top:0,behavior:'instant'});else $('#status').scrollIntoView();
+}
+addEventListener('hashchange',show);
 
 // 실험 명령어
 const safe=s=>s.replace(/[^A-Za-z0-9._:\/-]/g,'');
@@ -322,7 +341,7 @@ ${lines(v('todos')).map(x=>'- [ ] '+x).join('\n')||'- [ ] '}
   try{await navigator.clipboard.writeText(md);$('#copied').textContent='복사했어요. 노션에 붙여넣으세요.'}
   catch(e){$('#copied').textContent='복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.'}
 };
-drawSteps();drawForm();drawCmd();load();
+drawSteps();drawForm();drawCmd();show();load();
 </script>
 </body>
 </html>
