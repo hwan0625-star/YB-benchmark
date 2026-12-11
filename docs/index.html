@@ -67,6 +67,7 @@ input:focus,textarea:focus{border-color:var(--acc);outline:none}
 .quick button{flex:none;min-height:36px;border:0;border-radius:999px;background:var(--acc-soft);color:#1d3fb0;font-size:13px;font-weight:600;padding:0 12px;cursor:pointer;white-space:nowrap}
 .quick.big button{font-size:15px;min-height:44px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.first{padding:12px 16px;margin-bottom:12px;grid-column:1/-1}.first summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}.first ol{margin:8px 0 0 20px;font-size:14px;line-height:1.6}.home:not([data-tab=todo]) .first{display:none}
 .empty{margin:auto;text-align:center;padding:32px 0;width:100%}
 .empty b{display:block;font-size:17px;margin-bottom:4px}
 .empty p{font-size:13px;color:var(--sub);margin-bottom:12px}
@@ -231,6 +232,7 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 <section class="home" data-page="home" data-tab="todo">
 <div class="mobile-only"><h1>오늘 올릴 것</h1><p class="small" id="mdate"></p></div>
 <div class="seg" id="seg"><button data-t="todo" class="on">내 할 일</button><button data-t="team">팀 현황</button><button data-t="steps">6단계</button></div>
+<details class="card first" id="first"><summary>처음이세요? 3줄 사용법</summary><ol><li>팀 비밀번호를 넣고, 이름을 한 번 적어요.</li><li>매일 '개인 작업 일지'를 눌러 칸을 채우고 [복사하기] → 노션에 붙여넣기. 복사하면 저절로 체크돼요.</li><li>일지의 '내일 할 일'은 [내일 할 일 넣기] 버튼을 누르면 내일 목록에 들어가요.</li></ol></details>
 <div class="card check" id="board"></div>
 <div class="side">
 <div class="card stepbox"><div class="head"><h2>프로젝트 6단계</h2><small id="progress">불러오는 중…</small></div><div class="steps" id="steps"></div><p class="small">GitHub에 올라온 파일로 표시해요 (반영까지 5분)</p></div>
@@ -352,6 +354,7 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 <textarea id="logText" aria-label="복사할 전체 글" readonly hidden></textarea>
 <div class="btns"><button type="button" class="btn main" id="logCopy">복사하기</button><span class="notion" data-k="log"></span></div>
 <p class="small" style="margin-top:8px">쓰던 내용은 이 기기에만 저장돼요. 팀에는 체크했는지만 보여요.</p>
+<button type="button" class="btn wide" id="logNext" hidden></button>
 <button type="button" class="btn text" id="logUncheck" hidden>체크 해제</button>
 </dialog>
 <script>
@@ -628,7 +631,7 @@ let ready=!SYNC, notionReady=!SYNC, linksReady=!SYNC;
 // 팀 공유: 못 보낸 변경은 남겨 두었다가 순서대로 다시 보낸다(요청은 한 번에 하나씩)
 const pending=JSON.parse(store.get('yb:pending')||'[]');
 const savePending=()=>store.set('yb:pending',JSON.stringify(pending));
-let chain=Promise.resolve();
+let chain=Promise.resolve(), badCode=false;
 function send(op){
   op=Object.assign({today:day()},op);
   if(!SYNC){db=apply(db,op);store.set('yb:board',JSON.stringify(db));drawBoard();return}
@@ -640,7 +643,7 @@ async function sync(){
     do{
       const op=pending[0]||{type:'get',today:day()};
       const r=await (await fetch(SYNC,{method:'POST',body:JSON.stringify({code:store.get('yb:code'),op})})).json();
-      if(r.error){message='code';break}
+      if(r.error){message='code';badCode=!!store.get('yb:code');break}
       if(op===pending[0]){pending.shift();savePending()}
       ready=!!r.db.musts;notionReady=r.db.notion!==undefined;linksReady=r.db.notionLinks!==undefined;db=pending.reduce((d,o)=>apply(d,o),r.db);message='';
     }while(pending.length);
@@ -656,6 +659,7 @@ function drawSave(){
   $('#tip').textContent=!SYNC?'아직 팀 공유 연결 전이에요. 체크한 내용은 이 기기에만 남고, 다른 팀원 화면에는 안 보여요.':'체크한 내용을 팀원 모두가 함께 봐요.';
 }
 function tip(open){$('#tip').hidden=!open;$('#save').setAttribute('aria-expanded',open)}
+$('#first').ontoggle=()=>{if(!$('#first').open)store.set('yb:seen','1')};
 $('#save').onclick=e=>{
   e.stopPropagation();
   if(message==='net'){send({type:'get'});return}
@@ -689,6 +693,7 @@ function inputForm(kind,placeholder,label,onText,cls){
 const addName=n=>{adding=false;n=n.slice(0,12).trim();store.set('yb:me',n);send({type:'addMember',name:n})};
 function drawBoard(){
   drawSave();drawPlan();
+  if(!store.get('yb:seen')&&!store.get('yb:me'))$('#first').open=true;
   const box=$('#board'), members=db.members||[], focused=document.activeElement&&document.activeElement.dataset.k2;
   let me=store.get('yb:me');if(!members.includes(me))me='';
   if(!members.length)managing=false;
@@ -701,7 +706,7 @@ function drawBoard(){
   const empty=(title,text,...more)=>{const w=el('div',null,{className:'list'}),e=el('div',null,{className:'empty'});e.append(el('b',title),el('p',text),...more);w.append(e);return w};
 
   if(message==='code'){
-    kids.push(empty('팀 비밀번호를 넣어주세요','팀에서 알려준 비밀번호예요.',inputForm('code','비밀번호','확인',v=>{store.set('yb:code',v);send({type:'get'})})));
+    kids.push(empty(badCode?'비밀번호가 맞지 않아요':'팀 비밀번호를 넣어주세요',badCode?'다시 확인해서 넣어주세요. 모르면 리더에게 물어보세요.':'팀에서 알려준 비밀번호예요.',inputForm('code','비밀번호','확인',v=>{store.set('yb:code',v);send({type:'get'})})));
   }else if(!members.length){
     kids.push(empty('먼저 이름을 적어주세요','이름이나 별명이면 돼요. 12자까지.',inputForm('name','이름 또는 별명','시작',addName)));
   }else{
@@ -785,7 +790,7 @@ function openTask(me,text,id,check,done){
   if(hash){goal={check,text,hash};if(location.hash===hash)drawGoal();else location.hash=hash;scrollTo(0,0);return}
   const log=text===LOG, date=day(), fields=FORMS[log?'log':'task'], key=log?'yb:log:'+date+':'+me:'yb:task:'+id+':'+me, saved=store.get(key);
   const v=saved?JSON.parse(saved):log?{did:todayOf(me).filter(i=>i.done&&i.text!==LOG).map(i=>i.text).join('\n')}:{};
-  logNow={check,fields,head:log?`${date} ${me} 작업 일지`:`${date} ${me} · ${text}`};
+  logNow={check,fields,me,log,head:log?`${date} ${me} 작업 일지`:`${date} ${me} · ${text}`};$('#logNext').hidden=true;
   const hide=()=>{$('#logDone').hidden=$('#logWarn').hidden=$('#logText').hidden=true};
   $('#logForm').replaceChildren(...fields.map(([k,title,example,hint])=>{
     const l=el('label',title,{className:'field'}), t=el('textarea',null,{value:v[k]||'',placeholder:example});t.dataset.l=k;
@@ -805,7 +810,23 @@ $('#logCopy').onclick=async()=>{
   try{await navigator.clipboard.writeText(text)}
   catch(e){const t=$('#logText');t.value=text;t.hidden=false;t.select();logWarn('자동 복사가 안 됐어요. 아래 글을 직접 복사한 뒤 다시 눌러주세요.');return}
   $('#logWarn').hidden=$('#logText').hidden=true;$('#logDone').hidden=false;$('#logUncheck').hidden=false;
-  logNow.check(true);$('#logDone').scrollIntoView({block:'nearest'});
+  logNow.check(true);showNext();$('#logDone').scrollIntoView({block:'nearest'});
+};
+// 일지의 '내일 할 일' 줄을 내일 날짜 할 일로 넣는다 (이미 있는 글은 빼고)
+function nextLines(){
+  if(!logNow||!logNow.log)return [];
+  const t=addDays(day(),1),have=(db.items||[]).filter(i=>i.who===logNow.me&&i.date===t).map(i=>i.text);
+  const raw=($$('#logForm textarea')[3]||{value:''}).value;
+  return [...new Set(lines(raw).map(x=>x.replace(/^(?:[-•·*]|\d+[.)])\s*/,'').slice(0,80)).filter(x=>x&&!have.includes(x)))].slice(0,5);
+}
+function showNext(){
+  const b=$('#logNext'),n=nextLines();b.hidden=!n.length;
+  if(n.length)b.textContent=`내일 할 일 ${n.length}개 넣기`;
+}
+$('#logNext').onclick=()=>{
+  const n=nextLines(),t=addDays(day(),1);
+  n.forEach(text=>send({type:'add',who:logNow.me,text,date:t,id:uid()}));
+  $('#logNext').textContent=n.length+'개를 내일 할 일에 넣었어요';setTimeout(()=>{$('#logNext').hidden=true},1800);
 };
 $('#logUncheck').onclick=()=>{logNow.check(false);$('#logUncheck').hidden=$('#logDone').hidden=true};
 
