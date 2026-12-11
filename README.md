@@ -10,8 +10,15 @@
 | `docs/final-selection-report.md` | 최종 선정 결과 |
 | `src/01_ollama_chat.py` | 로컬 모델 호출·성능 측정 |
 | `src/02_cloud_chat.py` | Cloud 모델 호출 |
+| `docs/meetings/` | 회의록 템플릿과 작성 예시 |
 | `data/questions.json` | 평가 질문 |
 | `results/` | 실험 기록과 채점 결과 |
+
+## 회의록
+- 매일 15분 안에 끝냅니다. "막힌 것"과 "결정한 것"은 꼭 씁니다.
+- 할 일에는 이름과 날짜를 같이 씁니다.
+- 템플릿: `docs/meetings/회의록_템플릿.md`
+- 이 저장소는 공개이므로 실명이 들어간 회의록은 팀 노션에 작성합니다.
 
 ## 주의
 공개 저장소입니다. API 키, `.env`, 개인정보는 올리지 않습니다.
