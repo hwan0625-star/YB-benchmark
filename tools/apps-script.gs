@@ -38,6 +38,18 @@ function apply(db, op) {
   var lead = !!db.leader && op.by === db.leader;
   // 노션 주소는 공유 저장소에만 둔다(공개 코드에 적지 않음). https 노션 주소만 받는다
   db.notion = db.notion || '';
+  db.notionLinks = db.notionLinks || {};
+  if (op.type === 'setNotionLinks' && lead) {
+    var okUrl = function (u) { return u.length <= 500 && /^https:\/\/([a-z0-9-]+\.)*notion\.(so|site|com)([\/?#]\S*)?$/i.test(u); };
+    var base = String(op.url || '').trim();
+    if (!base || okUrl(base)) db.notion = base;
+    var nl = {};
+    ['log', 'meet', 'plan', 'compare', 'questions'].forEach(function (k) {
+      var v = String((op.links || {})[k] || '').trim();
+      if (v && okUrl(v)) nl[k] = v;
+    });
+    db.notionLinks = nl;
+  }
   if (op.type === 'setNotion' && lead) {
     var url = String(op.url || '').trim();
     if (!url || (url.length <= 500 && /^https:\/\/([a-z0-9-]+\.)*notion\.(so|site|com)([\/?#]\S*)?$/i.test(url))) db.notion = url;
