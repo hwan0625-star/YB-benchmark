@@ -272,15 +272,17 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 </section>
 
 <section data-page="meet">
-<h1>회의록</h1><p class="lead">매일 15분. 칸을 채우고 복사해서 팀 노션에 붙여넣으세요.</p>
+<h1>회의록</h1><p class="lead">매일 15분. 칸을 채우고 복사해서 팀 노션에 붙여넣으세요. 막힌 것은 꼭 쓰고(없으면 “없음”), 할 일에는 이름과 날짜를 같이 써요.</p>
 <div class="card">
 <div class="two">
 <div class="rows"><button class="btn" id="fill">할 일에서 불러오기</button><label class="field">팀원별 한 줄<small>이름 / 어제 한 일 / 오늘 할 일 / 막힌 것</small><textarea data-k="rows" placeholder="이름 / 어제 한 일 / 오늘 할 일 / 막힌 것"></textarea></label></div>
 <div>
+<label class="field">시간<input type="text" data-k="time" placeholder="10:00 ~ 10:15"></label>
 <label class="field">이야기한 것<textarea data-k="talk"></textarea></label>
 <label class="field">결정한 것<textarea data-k="done"></textarea></label>
 <label class="field">할 일<small>이름 / 할 일 / 날짜</small><textarea data-k="todos"></textarea></label>
 <label class="field">다음 회의<input type="text" data-k="next" placeholder="언제 만나나요?"></label>
+<label class="field">다음에 이야기할 것<input type="text" data-k="agenda"></label>
 </div>
 </div>
 <div class="row"><button class="btn main wide" id="copy">회의록 복사</button><button class="btn text" id="clear">비우기</button></div>
@@ -481,7 +483,7 @@ async function loadFiles(){
 }
 
 // 할 일·일정 저장 규칙 (tools/apps-script.gs 의 apply 와 같음). SYNC 에 Apps Script 주소를 넣으면 팀 전체가 같이 본다.
-const SYNC='';
+const SYNC='https://script.google.com/macros/s/AKfycbyD10lf5T24ydteKVeAA7QOJXMGymbQcuquyNippOPouUKK8q0U-SOKVPipR2zv8B-7Zw/exec';
 function apply(db, op) {
   db.members = db.members || []; db.items = db.items || [];
   var name = String(op.name || '').trim().slice(0, 12).trim(), text = String(op.text || '').trim().slice(0, 80);
@@ -701,6 +703,7 @@ $('#copy').onclick=async()=>{
   const people=lines(v('rows')).map(l=>l.split('/').map(s=>s.trim()));
   const md=`# 📝 회의록 - ${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} (${w})
 
+- **시간:** ${v('time')}
 - **참석:** ${people.map(c=>c[0]).join(', ')}
 - **불참:**
 - **기록:**
@@ -726,6 +729,7 @@ ${lines(v('todos')).map(x=>'- [ ] '+x).join('\n')||'- [ ] '}
 ## 5. 다음 회의
 
 - **언제:** ${v('next')}
+- **이야기할 것:** ${v('agenda')}
 `;
   try{await navigator.clipboard.writeText(md);$('#copied').textContent='복사했어요. 노션에 붙여넣으세요.'}
   catch(e){$('#copied').textContent='복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.'}
