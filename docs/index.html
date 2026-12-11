@@ -3,89 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>YB 팀 홈</title>
+<title>YB 벤치마크</title>
 <style>
-:root{--ink:#191f28;--sub:#6b7684;--bg:#f2f4f6;--card:#fff;--acc:#3182f6;--soft:#e8f3ff;--line:#e5e8eb;--ok:#12805c}
+:root{--ink:#17202e;--sub:#5f6b7a;--bg:#fff;--tint:#f5f7fa;--acc:#2563eb;--soft:#eaf1ff;--line:#e4e8ee;--ok:#12805c}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard",system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
 a{color:var(--acc)}
-header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
-.bar{max-width:760px;margin:0 auto;padding:10px 12px;display:flex;align-items:center;gap:2px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:18px;margin-right:auto;text-decoration:none;color:var(--ink)}
-.tab{padding:5px 9px;border-radius:99px;color:var(--sub);font-weight:600;font-size:15px;text-decoration:none}
-.tab.on{background:var(--soft);color:var(--acc)}
-main{max-width:760px;margin:0 auto;padding:18px 14px 60px}
-.page{display:none}.page.on{display:block}
-h1{font-size:23px;margin:4px 0}h2{font-size:18px;margin:24px 0 6px}.sub{color:var(--sub);font-size:14px;margin:2px 0}
-.card{background:var(--card);border-radius:18px;padding:18px;margin-top:12px}
-.btn{display:inline-block;border:0;background:var(--soft);color:var(--acc);border-radius:12px;padding:10px 15px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
-.btn.main{background:var(--acc);color:#fff}.btn.on{background:var(--acc);color:#fff}
-.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.step{display:flex;gap:12px;background:var(--card);border-radius:18px;padding:16px;margin-top:10px}
-.num{flex:none;width:30px;height:30px;border-radius:99px;background:var(--soft);color:var(--acc);font-weight:800;display:flex;align-items:center;justify-content:center}
-.step.done .num{background:#e3f7ee;color:var(--ok)}.step.done b{color:var(--sub)}
-.step>div:last-child{flex:1;min-width:0}.step p{margin:2px 0 10px;color:var(--sub);font-size:14px}
-label{display:block;font-weight:700;margin-top:16px}label small{display:block;font-weight:400;color:var(--sub);font-size:13px}
-textarea,input[type=text]{width:100%;margin-top:6px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fafbfc;color:var(--ink)}
-textarea{min-height:76px;resize:vertical}
-pre{background:#191f28;color:#e8ecf2;border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;white-space:pre-wrap;word-break:break-all}
-.how{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
-ul.list{list-style:none;padding:4px 16px;margin:8px 0;background:var(--card);border-radius:18px}
-ul.list li{padding:11px 0;border-top:1px solid var(--line)}ul.list li:first-child{border-top:0}ul.list small{display:block;color:var(--sub)}
-.ans{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:12px;padding:10px;max-height:240px;overflow:auto;font-size:14px}
-footer{text-align:center;color:var(--sub);font-size:13px;margin-top:30px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:6px;height:60px}
+.logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{white-space:nowrap;padding:6px 11px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}
+nav a:hover{background:var(--soft)}
+.hero{background:linear-gradient(135deg,#101b3d,#1d4ed8);color:#fff;padding:72px 0}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.3;margin:0 0 12px}
+.hero p{font-size:18px;opacity:.9;margin:0 0 26px}
+.hero .btn{background:#fff;color:#1d4ed8;margin:0 8px 8px 0}
+.hero .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+section{padding:56px 0;scroll-margin-top:60px}
+section.tint{background:var(--tint)}
+h2{font-size:28px;margin:0 0 4px}h3{font-size:18px;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
+.card p{color:var(--sub);margin:4px 0 14px;font-size:15px}
+.card.next{border:2px solid var(--acc);box-shadow:0 8px 24px rgba(37,99,235,.14)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--tint);color:var(--sub);margin-bottom:8px}
+.next .tag{background:var(--acc);color:#fff}.done .tag{background:#e3f7ee;color:var(--ok)}
+.btn{display:inline-block;border:0;background:var(--soft);color:var(--acc);border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.main,.btn.on{background:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.num{width:36px;height:36px;border-radius:99px;background:var(--acc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.panel{max-width:720px;margin-top:20px}
+label{display:block;font-weight:700;margin-top:16px}label:first-child{margin-top:0}label small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+textarea,input[type=text]{width:100%;margin-top:6px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+pre{background:#141c2b;color:#e8ecf4;border-radius:10px;padding:14px;font-size:13px;white-space:pre-wrap;word-break:break-all}
+.how{background:var(--soft);border-radius:10px;padding:12px 16px;margin-top:14px;font-size:15px}
+ul.list{list-style:none;margin:8px 0 24px;padding:0 20px;background:#fff;border:1px solid var(--line);border-radius:16px}
+ul.list li{padding:13px 0;border-top:1px solid var(--line)}ul.list li:first-child{border-top:0}ul.list small{display:block;color:var(--sub)}
+.ans{white-space:pre-wrap;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:260px;overflow:auto;font-size:15px}
+dt{font-weight:700;margin-top:10px}dd{margin:0;color:var(--sub)}
+footer{background:#101b2d;color:#b9c3d3;padding:34px 0;font-size:14px}
+@media(max-width:700px){header .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:6px;gap:2px}nav{width:100%;flex-wrap:wrap}nav a{padding:4px 8px;font-size:14px}section{scroll-margin-top:90px;padding:40px 0}.hero{padding:44px 0}h2{font-size:23px}}
+#run .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 </style>
 </head>
 <body>
-<header><div class="bar">
-<a class="logo" href="#home">✦ YB</a>
-<a class="tab" href="#home">내 할 일</a><a class="tab" href="#write">문서 쓰기</a><a class="tab" href="#run">실험·채점</a><a class="tab" href="#meet">회의록</a><a class="tab" href="#todo">팀 할 일</a>
+<header><div class="wrap">
+<a class="logo" href="#top">✦ YB 벤치마크</a>
+<nav><a href="#status">진행 상황</a><a href="#start">처음이라면</a><a href="#write">문서 쓰기</a><a href="#run">실험·채점</a><a href="#meet">회의록</a><a href="#todo">할 일</a></nav>
 </div></header>
+
+<div class="hero" id="top"><div class="wrap">
+<h1>우리 컴퓨터 AI와<br>클라우드 AI를 직접 비교해요</h1>
+<p>코딩을 몰라도 괜찮아요. 칸을 채우고 버튼을 누르면 돼요.</p>
+<a class="btn" href="#status">지금 할 일 보기</a><a class="btn ghost" href="#start">처음 왔어요</a>
+</div></div>
+
 <main>
+<section id="status"><div class="wrap">
+<h2>진행 상황</h2><p class="sub" id="progress">불러오는 중…</p>
+<div class="grid" id="steps"></div>
+<div class="how">역할 분담은 아직 정하기 전이에요. 정해지면 여기에 넣을게요. 그 전에는 파란 테두리의 <b>다음 할 일</b>부터 함께 하면 돼요.</div>
+</div></section>
 
-<div class="page" id="home">
-<h1>내 역할을 눌러주세요</h1>
-<p class="sub">역할을 고르면 할 일이 순서대로 보여요. 이 기기에 기억돼요.</p>
-<div class="roles" id="roles"></div>
-<p class="sub" id="progress" style="margin-top:14px"></p>
-<div id="steps"></div>
+<section class="tint" id="start"><div class="wrap">
+<h2>처음이라면</h2><p class="sub">세 가지만 하면 바로 참여할 수 있어요.</p>
+<div class="grid">
+<div class="card"><div class="num">1</div><h3>GitHub 초대 수락</h3><p>GitHub에 로그인한 뒤 초대를 받아주세요. 그래야 저장할 수 있어요.</p><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark/invitations" target="_blank" rel="noopener">초대 확인</a></div>
+<div class="card"><div class="num">2</div><h3>다음 할 일 누르기</h3><p>진행 상황에서 파란 테두리 카드의 버튼을 누르면 쓰는 곳으로 가요.</p><a class="btn" href="#status">할 일 보기</a></div>
+<div class="card"><div class="num">3</div><h3>모르면 남기기</h3><p>막히면 혼자 오래 붙잡지 말고 할 일에 한 줄 남겨요.</p><a class="btn" href="#todo">질문 남기기</a></div>
 </div>
+<div class="card panel"><h3>낯선 말</h3><dl>
+<dt>Commit changes</dt><dd>GitHub의 저장 버튼</dd>
+<dt>Ollama</dt><dd>내 컴퓨터에서 AI를 돌리는 프로그램</dd>
+<dt>모델</dt><dd>AI의 종류. 두 개를 골라 비교해요</dd>
+<dt>Issue</dt><dd>할 일이나 질문 하나</dd></dl></div>
+</div></section>
 
-<div class="page" id="write">
-<h1>문서 쓰기</h1>
-<p class="sub">칸만 채우면 문서 모양은 알아서 만들어져요. 코드나 문법은 몰라도 돼요.</p>
-<div class="roles" id="docTabs"></div>
-<div class="card">
+<section id="write"><div class="wrap">
+<h2>문서 쓰기</h2><p class="sub">칸만 채우면 문서 모양은 알아서 만들어져요.</p>
+<div class="row" id="docTabs"></div>
+<div class="card panel">
 <div id="form"></div>
-<p style="margin-top:16px"><a class="btn main" id="publish" target="_blank" rel="noopener">① 복사하고 GitHub 열기</a></p>
-<div class="how">② 열린 화면의 글상자를 클릭 → <b>Ctrl+A</b> → <b>Ctrl+V</b><br>③ 오른쪽 위 초록색 <b>Commit changes</b> 두 번<br>빈 칸으로 올리면 전에 쓴 내용이 지워지니, 쓴 사람이 있는지 먼저 확인하세요.</div>
+<p style="margin-top:18px"><a class="btn main" id="publish" target="_blank" rel="noopener">① 복사하고 GitHub 열기</a></p>
+<div class="how">② 열린 화면의 글상자를 클릭 → <b>Ctrl+A</b> → <b>Ctrl+V</b><br>③ 오른쪽 위 초록색 <b>Commit changes</b> 두 번<br>이미 작성된 문서는 통째로 바뀌니, 먼저 진행 상황에서 확인하세요.</div>
 <p class="sub" id="copiedDoc"></p>
 </div>
-</div>
+</div></section>
 
-<div class="page" id="run">
-<h1>실험 자동 실행</h1>
+<section class="tint" id="run"><div class="wrap">
+<h2>실험 자동 실행</h2>
 <p class="sub">질문을 하나씩 넣고 시간을 재는 일을 코드가 대신해요. 처음 한 번만 준비하면 돼요.</p>
-<div class="step"><div class="num">1</div><div><b>Ollama 설치</b><p>내 컴퓨터에서 AI 모델을 돌리는 프로그램이에요.</p><a class="btn" href="https://ollama.com/download" target="_blank" rel="noopener">설치 페이지 열기</a></div></div>
-<div class="step"><div class="num">2</div><div><b>프로젝트 내려받기</b><p>받은 압축 파일을 풀어요. Python도 설치돼 있어야 해요.</p><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark/archive/refs/heads/main.zip">ZIP 내려받기</a></div></div>
-<div class="step"><div class="num">3</div><div><b>모델 이름 넣고 명령어 복사</b>
+<div class="grid"><div class="card"><div class="num">1</div><div><b>Ollama 설치</b><p>내 컴퓨터에서 AI 모델을 돌리는 프로그램이에요.</p><a class="btn" href="https://ollama.com/download" target="_blank" rel="noopener">설치 페이지 열기</a></div></div>
+<div class="card"><div class="num">2</div><div><b>프로젝트 내려받기</b><p>받은 압축 파일을 풀어요. Python도 설치돼 있어야 해요.</p><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark/archive/refs/heads/main.zip">ZIP 내려받기</a></div></div>
+<div class="card"><div class="num">3</div><div><b>모델 이름 넣고 명령어 복사</b>
 <p>모델 비교 문서에서 정한 두 모델의 이름을 넣어요.</p>
 <input type="text" id="m1" placeholder="모델 1 (예: llama3.2:3b)"><input type="text" id="m2" placeholder="모델 2 (예: qwen2.5:3b)">
 <pre id="cmd"></pre><button class="btn" id="copyCmd">명령어 복사</button>
 <p style="margin-top:10px">압축을 푼 폴더를 열고, 위쪽 주소 칸에 <b>powershell</b>을 치고 Enter → 붙여넣고 Enter.</p></div></div>
-<div class="step"><div class="num">4</div><div><b>결과 올리기</b><p><b>results</b> 폴더에 생긴 파일 2개를 끌어다 놓고 Commit changes.</p><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark/upload/main/results" target="_blank" rel="noopener">결과 올리는 화면</a></div></div>
+<div class="card"><div class="num">4</div><div><b>결과 올리기</b><p><b>results</b> 폴더에 생긴 파일 2개를 끌어다 놓고 Commit changes.</p><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark/upload/main/results" target="_blank" rel="noopener">결과 올리는 화면</a></div></div>
 
-<h2>답변 채점하기</h2>
-<div class="card">
+</div><h2 id="score" style="margin-top:44px;scroll-margin-top:90px">답변 채점하기</h2>
+<div class="card panel">
 <p class="sub">results 폴더의 <b>local_results.jsonl</b>을 고르면 답변이 하나씩 나와요. 공정하게 하려고 모델 이름은 가려요.</p>
 <p><input type="file" id="file" accept=".jsonl"></p>
 <div id="scorer"></div>
 </div>
-</div>
+</div></section>
 
-<div class="page" id="meet">
-<h1>회의록</h1><p class="sub">매일 15분. 채우고 복사해서 팀 노션에 붙여넣으세요. 입력한 내용은 내 기기에만 남아요.</p>
-<div class="card">
+<section id="meet"><div class="wrap">
+<h2>회의록</h2><p class="sub">매일 15분. 채우고 복사해서 팀 노션에 붙여넣으세요. 입력한 내용은 내 기기에만 남아요.</p>
+<div class="card panel">
 <label>팀원별 한 줄 <small>이름 / 어제 한 일 / 오늘 할 일 / 막힌 것</small><textarea data-k="rows" placeholder="홍길동 / 자료 조사 / 코드 작성 / 없음"></textarea></label>
 <label>이야기한 것<textarea data-k="talk"></textarea></label>
 <label>결정한 것<textarea data-k="done"></textarea></label>
@@ -94,17 +126,17 @@ footer{text-align:center;color:var(--sub);font-size:13px;margin-top:30px}
 <p><button class="btn main" id="copy">회의록 복사</button> <button class="btn" id="clear">비우기</button></p>
 <p class="sub" id="copied"></p>
 </div>
-</div>
+</div></section>
 
-<div class="page" id="todo">
-<h1>팀 할 일</h1><p class="sub">끝난 일은 눌러서 열고 <b>Close issue</b>. 제목에 실명은 쓰지 않아요.</p>
+<section class="tint" id="todo"><div class="wrap">
+<h2>팀 할 일</h2><p class="sub">끝난 일은 눌러서 열고 <b>Close issue</b>. 제목에 실명은 쓰지 않아요.</p>
 <p><a class="btn main" id="newIssue" target="_blank" rel="noopener">＋ 할 일 추가</a></p>
-<h2>남은 일</h2><ul class="list" id="open"></ul>
-<h2>끝난 일</h2><ul class="list" id="closed"></ul>
-</div>
-
-<footer><span id="state"></span><br>공개 사이트예요. API 키·개인정보는 올리지 마세요.<br><button class="btn" id="reload">새로고침</button> <a class="btn" href="https://github.com/hwan0625-star/YB-benchmark" target="_blank" rel="noopener">GitHub</a></footer>
+<h3>남은 일</h3><ul class="list" id="open"></ul>
+<h3>끝난 일</h3><ul class="list" id="closed"></ul>
+</div></section>
 </main>
+
+<footer><div class="wrap"><span id="state"></span><br>누구나 볼 수 있는 사이트예요. API 키·개인정보는 올리지 마세요.<div class="row"><button class="btn" id="reload">새로고침</button><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark" target="_blank" rel="noopener">GitHub 저장소</a></div></div></footer>
 <script>
 const REPO='hwan0625-star/YB-benchmark', GH='https://github.com/'+REPO, API='https://api.github.com/repos/'+REPO;
 const $=s=>document.querySelector(s);
@@ -134,43 +166,31 @@ report:{name:'최종 보고서',path:'docs/final-selection-report.md',fields:[
  ['limit','아쉬운 점·한계','예: 질문 수가 적었다']],
  make:v=>`# 최종 선정 보고서\n\n## 결과 요약\n\n${v.sum}\n\n## 선정 모델과 이유\n\n${v.pick}\n\n## 한계\n\n${v.limit}\n`}};
 
-// 역할별 순서: [제목, 설명, 이동할 곳, 버튼, 끝났는지 확인할 파일]
-const ROLES={
-lead:['리드·문서',[
- ['실험 계획서 쓰기','무엇을 기준으로 고를지 정해요. 제일 먼저 해요.','#write/plan','쓰러 가기','docs/experiment-plan.md'],
- ['매일 회의 진행하고 기록하기','칸만 채우면 회의록이 돼요.','#meet','회의록 쓰기'],
- ['최종 보고서 쓰기','실험과 채점이 끝난 뒤에 해요.','#write/report','쓰러 가기','docs/final-selection-report.md']]],
-env:['모델·환경',[
- ['후보 모델 2개 정하기','ollama.com에서 내 컴퓨터에 맞는 작은 모델을 골라요.','#write/compare','쓰러 가기','docs/model-comparison.md'],
- ['실행 환경 만들기','Ollama를 설치하고 모델이 돌아가는지 확인해요.','#run','설치 방법'],
- ['호출 코드 올리기','자동 실행 코드가 이미 있어요. 읽어보고 필요하면 바꿔요.',GH+'/blob/main/scripts/run_experiment.py','코드 보기','src/01_ollama_chat.py']]],
-exp:['실험·채점',[
- ['평가 질문 만들기','한 줄에 하나씩 적으면 돼요.','#write/questions','쓰러 가기','data/questions.json'],
- ['실험 돌리기','명령어 한 줄이면 반복 실행과 시간 측정까지 끝나요.','#run','실험하러 가기','results/local_results.jsonl'],
- ['답변 채점하기','답변을 보며 1~5점 버튼만 눌러요.','#run','채점하러 가기','results/quality_scores.csv'],
- ['클라우드 AI와 비교하기','어떤 클라우드 AI를 쓸지 팀에서 먼저 정해요. 코드는 정한 뒤에 만들어요.','#todo','팀에서 정하기','src/02_cloud_chat.py']]],
-none:['아직 안 정함',[
- ['GitHub 초대 수락하기','메일에서 View invitation → Accept invitation.','https://github.com/'+REPO+'/invitations','초대 확인'],
- ['팀에서 역할 정하기','정해지면 위에서 역할을 다시 누르세요.','#todo','팀 할 일 보기']]]};
+// 진행 순서: [제목, 설명, 이동, 버튼, 있는지 확인할 파일, 문서 양식]
+const STEPS=[
+ ['실험 계획서','무엇을 기준으로 고를지 정해요.','#write','쓰러 가기','docs/experiment-plan.md','plan'],
+ ['후보 모델 2개','내 컴퓨터에서 돌릴 작은 모델을 골라요.','#write','쓰러 가기','docs/model-comparison.md','compare'],
+ ['평가 질문','두 모델에게 똑같이 물어볼 질문이에요.','#write','쓰러 가기','data/questions.json','questions'],
+ ['실험 돌리기','명령어 한 줄이면 반복 실행과 시간 측정까지 해요.','#run','실험하러 가기','results/local_results.jsonl'],
+ ['답변 채점','답변을 보며 점수 버튼만 눌러요.','#score','채점하러 가기','results/quality_scores.csv'],
+ ['최종 보고서','실험과 채점이 끝난 뒤에 써요.','#write','쓰러 가기','docs/final-selection-report.md','report']];
 // 처음 올린 빈 파일의 sha — 달라졌으면 '작성됨'
 const EMPTY={'docs/experiment-plan.md':'b51e502befc5a993dc3252585508278c8602f38d','docs/final-selection-report.md':'cc7b92e66f3f17a3f1e4a72ed68c4e1b38d2073e','docs/model-comparison.md':'b069e4aa55fb06610c7b959590a25131b19cf8c9','src/01_ollama_chat.py':'2589689e7b07bf0e7ea0d2766b5bbbac46d9f629','data/questions.json':'fe51488c7066f6687ef680d6bfaa4f7768ef205c','src/02_cloud_chat.py':'eae11a25134e26e744c00868d0e7fe3b682c32e7'};
 let shas={};
 
 function drawSteps(){
-  const role=store.get('yb:role');
-  $('#roles').replaceChildren(...Object.entries(ROLES).map(([k,[n]])=>el('button',n,{className:'btn'+(k===role?' on':''),onclick:()=>{store.set('yb:role',k);drawSteps()}})));
-  if(!ROLES[role]){$('#steps').replaceChildren();return}
-  $('#steps').replaceChildren(...ROLES[role][1].map(([title,desc,to,btn,file],i)=>{
-    const done=!!(file&&shas[file]&&shas[file]!==EMPTY[file]);
-    const out=to.startsWith('http'), box=el('div',null,{className:'step'+(done?' done':'')}), body=el('div');
-    body.append(el('b',title+(done?' (끝남)':'')),el('p',desc),el('a',btn,Object.assign({href:to,className:'btn'+(done?'':' main')},out?{target:'_blank',rel:'noopener'}:{})));
-    box.append(el('div',done?'✓':String(i+1),{className:'num'}),body);return box}));
+  const done=STEPS.map(s=>!!(shas[s[4]]&&shas[s[4]]!==EMPTY[s[4]])), next=done.indexOf(false);
+  $('#steps').replaceChildren(...STEPS.map(([title,desc,to,btn,,key],i)=>{
+    const box=el('div',null,{className:'card'+(done[i]?' done':i===next?' next':'')});
+    box.append(el('span',done[i]?'✓ 작성됨':i===next?'다음 할 일':'아직 없음',{className:'tag'}),el('h3',(i+1)+'. '+title),el('p',desc),
+      el('a',done[i]?'다시 열기':btn,{href:to,className:'btn'+(i===next?' main':''),onclick:()=>{if(key){doc=key;drawForm()}}}));
+    return box}));
 }
 
 let doc='plan';
 function drawForm(){
   const d=DOCS[doc];
-  $('#docTabs').replaceChildren(...Object.entries(DOCS).map(([k,v])=>el('a',v.name,{href:'#write/'+k,className:'btn'+(k===doc?' on':'')})));
+  $('#docTabs').replaceChildren(...Object.entries(DOCS).map(([k,v])=>el('button',v.name,{className:'btn'+(k===doc?' on':''),onclick:()=>{doc=k;drawForm()}})));
   $('#form').replaceChildren(...d.fields.map(([k,title,hint])=>{
     const l=el('label',title),t=el('textarea',null,{value:store.get('ybd:'+doc+':'+k)});t.dataset.f=k;
     t.oninput=()=>{store.set('ybd:'+doc+':'+k,t.value);$('#copiedDoc').textContent=''};
@@ -182,16 +202,6 @@ $('#publish').onclick=e=>{
   if(!Object.values(v).some(Boolean)){e.preventDefault();$('#copiedDoc').textContent='먼저 칸을 채워주세요.';return}
   navigator.clipboard.writeText(DOCS[doc].make(v)).then(()=>$('#copiedDoc').textContent='복사했어요. 새로 열린 화면에서 ②번을 하세요.',()=>$('#copiedDoc').textContent='복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.');
 };
-
-function show(){
-  const [page,sub]=location.hash.slice(1).split('/');
-  const id=['write','run','meet','todo'].includes(page)?page:'home';
-  if(id==='write'){doc=DOCS[sub]?sub:doc;drawForm()}
-  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
-  document.querySelectorAll('.tab').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));
-  scrollTo(0,0);
-}
-addEventListener('hashchange',show);
 
 // 실험 명령어
 const safe=s=>s.replace(/[^A-Za-z0-9._:\/-]/g,'');
@@ -220,7 +230,7 @@ function drawScore(){
   const move=el('div',null,{className:'roles'});
   move.append(el('button','← 이전',{className:'btn',onclick:()=>{at=Math.max(0,at-1);drawScore()}}),el('button','다음 →',{className:'btn',onclick:()=>{at=Math.min(rows.length-1,at+1);drawScore()}}),el('button','점수 파일 받기',{className:'btn'+(n===rows.length?' main':''),onclick:download}));
   box.replaceChildren(el('p',`${at+1} / ${rows.length}번 · 채점 ${n}개 · 1점 나쁨 ~ 5점 좋음`,{className:'sub'}),el('b',r.question),el('div',r.answer,{className:'ans'}),nums,move,
-    el('p','다 하면 점수 파일을 받아 4번의 "결과 올리는 화면"에 올리세요.',{className:'sub'}));
+    el('p','다 하면 점수 파일을 받아 실험 4번의 "결과 올리는 화면"에 올리세요.',{className:'sub'}));
 }
 function download(){
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
@@ -239,21 +249,38 @@ async function get(path,force){
   throw new Error('load');
 }
 function item(i){const li=el('li');li.append(el('a',i.title,{href:i.html_url,target:'_blank',rel:'noopener'}),el('small',i.assignees.map(a=>a.login).join(', ')||'담당 없음'));return li}
-async function load(force){
-  stale=false;$('#state').textContent='불러오는 중…';
+// 파일은 조회 제한이 없는 원본 주소에서 읽는다. 처음 만든 빈 파일과 내용이 같으면 '아직 없음'
+const RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
+async function blobSha(buf){
+  const head=new TextEncoder().encode('blob '+buf.byteLength+'\0'), all=new Uint8Array(head.length+buf.byteLength);
+  all.set(head);all.set(new Uint8Array(buf),head.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1',all))].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function loadFiles(){
   try{
-    const [issues,tree]=await Promise.all([get('/issues?state=all&per_page=50',force),get('/git/trees/main?recursive=1',force)]);
-    shas=Object.fromEntries(tree.tree.map(f=>[f.path,f.sha]));drawSteps();
-    const all=[...new Set(Object.values(ROLES).flatMap(r=>r[1].map(s=>s[4]).filter(Boolean)))];
-    $('#progress').textContent=`팀 진행: 결과물 ${all.length}개 중 ${all.filter(f=>shas[f]&&shas[f]!==EMPTY[f]).length}개 끝남`;
-    const real=issues.filter(i=>!i.pull_request);
+    const found=await Promise.all(STEPS.map(async s=>{
+      const r=await fetch(RAW+s[4],{cache:'no-cache'});
+      if(r.status===404)return null;
+      if(!r.ok)throw 0;
+      return [s[4],await blobSha(await r.arrayBuffer())]}));
+    shas=Object.fromEntries(found.filter(Boolean));drawSteps();
+    $('#progress').textContent=`${STEPS.length}단계 중 ${STEPS.filter(s=>shas[s[4]]&&shas[s[4]]!==EMPTY[s[4]]).length}단계 완료 · GitHub에 올라온 파일만 표시해요 (반영까지 5분)`;
+  }catch(e){$('#progress').textContent='진행 상황을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'}
+}
+async function loadIssues(force){
+  stale=false;
+  try{
+    const real=(await get('/issues?state=all&per_page=50',force)).filter(i=>!i.pull_request);
     for(const [state,sel,none] of [['open','#open','아직 없어요. ＋ 버튼으로 추가하세요.'],['closed','#closed','아직 없어요.']]){
       const items=real.filter(i=>i.state===state).slice(0,state==='open'?30:5);
       $(sel).replaceChildren(...(items.length?items.map(item):[el('li',none,{className:'sub'})]));
     }
-    $('#state').textContent=stale?'조회가 많아 저장해 둔 내용을 보여줘요.':'최대 5분 전 내용이에요.';
-  }catch(e){$('#state').textContent='진행 상황을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'}
+    $('#state').textContent=stale?'조회가 많아 저장해 둔 할 일을 보여줘요.':'';
+  }catch(e){
+    for(const sel of ['#open','#closed']){const li=el('li');li.append(el('a','GitHub에서 할 일 보기',{href:GH+'/issues',target:'_blank',rel:'noopener'}));$(sel).replaceChildren(li)}
+  }
 }
+function load(force){loadFiles();loadIssues(force)}
 $('#newIssue').href=GH+'/issues/new?body='+encodeURIComponent('- 무엇을:\n- 누가:\n- 언제까지:\n- 막힌 것: 없음');
 $('#reload').onclick=()=>load(true);
 
@@ -295,7 +322,7 @@ ${lines(v('todos')).map(x=>'- [ ] '+x).join('\n')||'- [ ] '}
   try{await navigator.clipboard.writeText(md);$('#copied').textContent='복사했어요. 노션에 붙여넣으세요.'}
   catch(e){$('#copied').textContent='복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.'}
 };
-drawSteps();drawCmd();show();load();
+drawSteps();drawForm();drawCmd();load();
 </script>
 </body>
 </html>
