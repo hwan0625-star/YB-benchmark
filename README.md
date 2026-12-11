@@ -2,6 +2,8 @@
 
 로컬 LLM(Ollama)과 Cloud LLM을 같은 질문으로 비교하는 팀 프로젝트입니다.
 
+팀 보드: https://hwan0625-star.github.io/YB-benchmark/
+
 ## 폴더
 | 위치 | 내용 |
 |---|---|

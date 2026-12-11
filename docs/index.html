@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YB-benchmark 팀 보드</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2233;--sub:#697089;--line:#e4e7f0;--acc:#4757e6;--ok:#14855a;--wait:#9a6700}
+@media(prefers-color-scheme:dark){:root{--bg:#11131c;--card:#1a1d2a;--ink:#eceef7;--sub:#9aa1bb;--line:#2b2f42;--acc:#8c98ff;--ok:#4cc999;--wait:#e3b341}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:8px 0 2px;font-size:24px}h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 4px;color:var(--sub)}
+p{margin:4px 0}.sub{color:var(--sub);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.btn,button{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.main{background:var(--acc);border-color:var(--acc);color:#fff}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}.grow{flex:1;min-width:180px}
+.tag{font-size:12px;border-radius:99px;padding:1px 9px;border:1px solid currentColor;color:var(--wait)}.tag.ok{color:var(--ok)}
+input,textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+textarea{min-height:62px;resize:vertical}
+code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>YB-benchmark 팀 보드</h1>
+<p class="sub">로컬 AI 모델과 클라우드 AI 모델을 같은 질문으로 비교하는 프로젝트. 보기는 누구나, 수정은 초대를 수락한 팀원만 됩니다.</p>
+<nav>
+<a class="btn" href="#todo">할 일</a><a class="btn" href="#files">파일 현황</a><a class="btn" href="#meet">회의록</a><a class="btn" href="#help">처음 오셨나요</a>
+<button id="reload">새로고침</button>
+</nav>
+<p class="sub" id="state">불러오는 중…</p>
+
+<section id="todo">
+<h2>할 일</h2>
+<a class="btn main" id="newIssue" target="_blank" rel="noopener">＋ 할 일 추가</a>
+<p class="sub">끝나면 할 일을 열고 <b>Close issue</b>를 누르면 완료로 옮겨집니다.</p>
+<h3>남은 일</h3><ul id="open"></ul>
+<h3>최근 완료</h3><ul id="closed"></ul>
+</section>
+
+<section id="files">
+<h2>파일 현황 <span class="sub" id="progress"></span></h2>
+<ul id="fileList"></ul>
+</section>
+
+<section id="meet">
+<h2>회의록 만들기</h2>
+<p class="sub">매일 15분. 적은 뒤 <b>복사</b>해서 팀 노션 회의록에 붙여넣으세요. 여기 적은 내용은 내 브라우저에만 남고 올라가지 않습니다.</p>
+<h3>이름 / 어제 한 일 / 오늘 할 일 / 막힌 것 (한 줄에 한 명, 칸은 / 로 구분)</h3>
+<textarea data-k="rows" placeholder="이름 / 어제 한 일 / 오늘 할 일 / 없음"></textarea>
+<h3>이야기한 것 (한 줄에 하나)</h3><textarea data-k="talk"></textarea>
+<h3>결정한 것</h3><textarea data-k="done"></textarea>
+<h3>할 일 (이름 / 할 일 / 날짜)</h3><textarea data-k="todos"></textarea>
+<h3>다음 회의</h3><input data-k="next" placeholder="12.15 (화) 10:00">
+<p><button class="main" id="copy">회의록 복사</button> <button id="clear">비우기</button> <span class="sub" id="copied"></span></p>
+</section>
+
+<section id="help">
+<h2>처음 오셨나요</h2>
+<ul>
+<li>1. 초대 메일에서 <b>View invitation → Accept invitation</b></li>
+<li>2. 위 <b>파일 현황</b>에서 맡은 파일의 <b>수정</b> → 내용 입력 → <b>Commit changes</b></li>
+<li><span>3. 저장 메시지는 <code>타입: 내용</code> — add 새 파일 · update 새 기능 · fix 수정 · bugfix 버그 (<a id="rules" target="_blank" rel="noopener">전체 규칙</a>)</span></li>
+<li>4. 공개 사이트입니다. <b>API 키, .env, 개인정보는 올리지 않습니다.</b></li>
+</ul>
+<h3>최근 작업</h3><ul id="commits"></ul>
+</section>
+</main>
+<script>
+const REPO='hwan0625-star/YB-benchmark', GH='https://github.com/'+REPO, API='https://api.github.com/repos/'+REPO;
+// [path, 담당 역할, 설명, 처음 올린 빈 양식의 sha]
+const FILES=[
+['docs/experiment-plan.md','리드·문서','사용 사례, 필수 통과 조건, 우선순위','b51e502befc5a993dc3252585508278c8602f38d'],
+['docs/model-comparison.md','모델·환경','후보 모델 2개 비교','b069e4aa55fb06610c7b959590a25131b19cf8c9'],
+['pyproject.toml','모델·환경','필요한 파이썬 패키지','68ab77f7a540179bd413668cbed0bf34649e5869'],
+['src/01_ollama_chat.py','모델·환경','로컬 모델 호출, 속도 측정','2589689e7b07bf0e7ea0d2766b5bbbac46d9f629'],
+['data/questions.json','실험·채점','평가 질문','fe51488c7066f6687ef680d6bfaa4f7768ef205c'],
+['src/02_cloud_chat.py','실험·채점','클라우드 모델 호출','eae11a25134e26e744c00868d0e7fe3b682c32e7'],
+['results/local_results.jsonl','실험·채점','로컬 40회 실험 기록'],
+['results/local_summary.csv','실험·채점','로컬 실험 집계'],
+['results/cloud_results.jsonl','실험·채점','클라우드 비교 기록'],
+['results/quality_scores.csv','실험·채점','품질 채점'],
+['docs/final-selection-report.md','리드·문서','최종 선정 결과와 이유','cc7b92e66f3f17a3f1e4a72ed68c4e1b38d2073e']];
+const $=s=>document.querySelector(s);
+function el(tag,text,props){const e=document.createElement(tag);if(text!=null)e.textContent=text;Object.assign(e,props||{});return e}
+const link=(text,href,cls)=>el('a',text,{href,target:'_blank',rel:'noopener',className:cls||''});
+function row(list,...kids){const li=el('li');li.append(...kids);$(list).append(li)}
+const empty=(list,text)=>row(list,el('span',text,{className:'sub'}));
+const day=s=>new Date(s).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'});
+
+// 로그인 없는 GitHub 조회는 같은 와이파이에서 시간당 60번까지라 3분간 저장해 둔다
+async function get(path,force){
+  const key='yb:'+path, old=JSON.parse(localStorage.getItem(key)||'null');
+  if(old&&!force&&Date.now()-old.t<180000)return old.d;
+  const r=await fetch(API+path,{cache:'no-cache'}).catch(()=>null);
+  if(r&&r.ok){const d=await r.json();localStorage.setItem(key,JSON.stringify({t:Date.now(),d}));return d}
+  if(old){stale=true;return old.d}
+  throw new Error('load');
+}
+let stale=false;
+async function load(force){
+  stale=false;$('#state').textContent='불러오는 중…';
+  try{
+    const [issues,tree,commits]=await Promise.all([
+      get('/issues?state=all&per_page=50',force),get('/git/trees/main?recursive=1',force),get('/commits?per_page=6',force)]);
+    ['#open','#closed','#fileList','#commits'].forEach(s=>$(s).textContent='');
+    const real=issues.filter(i=>!i.pull_request);
+    for(const [state,list,none] of [['open','#open','아직 없습니다. ＋ 버튼으로 추가하세요.'],['closed','#closed','아직 없습니다.']]){
+      const items=real.filter(i=>i.state===state).slice(0,state==='open'?30:5);
+      if(!items.length)empty(list,none);
+      items.forEach(i=>row(list,link(i.title,i.html_url,'grow'),el('span',i.assignees.map(a=>a.login).join(', ')||'담당 없음',{className:'sub'})));
+    }
+    const shas=Object.fromEntries(tree.tree.map(f=>[f.path,f.sha]));
+    let filled=0;
+    for(const [path,who,desc,start] of FILES){
+      const sha=shas[path], status=!sha?'아직 없음':sha===start?'빈 양식':'작성됨';
+      if(status==='작성됨')filled++;
+      const info=el('div',null,{className:'grow'});
+      info.append(el('div',desc),el('div',who+' · '+path,{className:'sub'}));
+      row('#fileList',el('span',status,{className:'tag'+(status==='작성됨'?' ok':'')}),info,
+        ...(sha?[link('열기',GH+'/blob/main/'+path,'btn'),link('수정',GH+'/edit/main/'+path,'btn')]
+               :[link('만들기',GH+'/new/main?filename='+encodeURIComponent(path),'btn')]));
+    }
+    $('#progress').textContent=filled+' / '+FILES.length+' 작성됨';
+    commits.forEach(c=>row('#commits',link(c.commit.message.split('\n')[0],c.html_url,'grow'),
+      el('span',(c.author?c.author.login:c.commit.author.name)+' · '+day(c.commit.author.date),{className:'sub'})));
+    $('#state').textContent=stale?'GitHub 조회 한도에 걸려 저장해 둔 내용을 보여줍니다. 잠시 뒤 새로고침하세요.':'최대 3분 전 내용입니다.';
+  }catch(e){
+    $('#state').textContent='불러오지 못했습니다. 잠시 뒤 새로고침하거나 저장소에서 직접 확인하세요.';
+  }
+}
+$('#newIssue').href=GH+'/issues/new?body='+encodeURIComponent('- 무엇을:\n- 누가:\n- 언제까지:\n- 막힌 것: 없음');
+$('#rules').href=GH+'#커밋-규칙';
+$('#reload').onclick=()=>load(true);
+
+const fields=[...document.querySelectorAll('[data-k]')];
+fields.forEach(f=>{f.value=localStorage.getItem('ybm:'+f.dataset.k)||'';f.oninput=()=>localStorage.setItem('ybm:'+f.dataset.k,f.value)});
+$('#clear').onclick=()=>{if(confirm('입력한 내용을 지울까요?'))fields.forEach(f=>{f.value='';f.oninput()})};
+$('#copy').onclick=async()=>{
+  const v=k=>$('[data-k="'+k+'"]').value.trim();
+  const lines=k=>v(k).split('\n').map(s=>s.trim()).filter(Boolean);
+  const d=new Date(), w='일월화수목금토'[d.getDay()], p=n=>String(n).padStart(2,'0');
+  const rows=lines('rows').map(l=>{const c=l.split('/').map(s=>s.trim());return '| '+[0,1,2,3].map(i=>c[i]||'').join(' | ')+' |'});
+  const names=lines('rows').map(l=>l.split('/')[0].trim()).join(', ');
+  const bullets=(k,pre)=>(lines(k).length?lines(k):['']).map(s=>pre+s).join('\n');
+  const md=`# 📝 회의록 - ${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} (${w})
+
+- **참석:** ${names}
+- **불참:**
+- **기록:**
+
+## 1. 어제 한 일 / 오늘 할 일 / 막힌 것
+
+| 이름 | 어제 한 일 | 오늘 할 일 | 막힌 것 |
+|---|---|---|---|
+${rows.join('\n')}
+
+## 2. 오늘 이야기한 것
+
+${bullets('talk','- ')}
+
+## 3. 결정한 것 ✅
+
+${bullets('done','- ')}
+
+## 4. 할 일 (누가 / 무엇을 / 언제까지)
+
+${bullets('todos','- [ ] ')}
+
+## 5. 다음 회의
+
+- **언제:** ${v('next')}
+`;
+  try{await navigator.clipboard.writeText(md);$('#copied').textContent='복사했습니다. 노션에 붙여넣으세요.'}
+  catch(e){$('#copied').textContent='복사하지 못했습니다. 브라우저의 복사 권한을 확인하세요.'}
+};
+load();
+</script>
+</body>
+</html>
