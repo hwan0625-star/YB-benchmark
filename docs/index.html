@@ -5,90 +5,79 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YB 벤치마크</title>
 <style>
-:root{--ink:#17202e;--sub:#5f6b7a;--bg:#fff;--tint:#f5f7fa;--acc:#2563eb;--soft:#eaf1ff;--line:#e4e8ee;--ok:#12805c}
+:root{--ink:#1f2329;--sub:#6b7280;--bg:#f4f6f8;--acc:#03a94d;--soft:#e9f8ef;--line:#e3e6ea;--ok:#03a94d}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard",system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
-a{color:var(--acc)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:6px;height:60px}
-.logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav a{white-space:nowrap;padding:6px 11px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}
-nav a:hover{background:var(--soft)}
-.hero{background:linear-gradient(135deg,#101b3d,#1d4ed8);color:#fff;padding:72px 0}
-.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.3;margin:0 0 12px}
-.hero p{font-size:18px;opacity:.9;margin:0 0 26px}
-.hero .btn{background:#fff;color:#1d4ed8;margin:0 8px 8px 0}
-.hero .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
-section{padding:56px 0;scroll-margin-top:60px}
-section.tint{background:var(--tint)}
-h2{font-size:28px;margin:0 0 4px}h3{font-size:18px;margin:0 0 4px}
-.sub{color:var(--sub);margin:0 0 6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:22px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
-.card p{color:var(--sub);margin:4px 0 14px;font-size:15px}
-.card.next{border:2px solid var(--acc);box-shadow:0 8px 24px rgba(37,99,235,.14)}
-.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--tint);color:var(--sub);margin-bottom:8px}
-.next .tag{background:var(--acc);color:#fff}.done .tag{background:#e3f7ee;color:var(--ok)}
-.btn{display:inline-block;border:0;background:var(--soft);color:var(--acc);border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
-.btn.main,.btn.on{background:var(--acc);color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.num{width:36px;height:36px;border-radius:99px;background:var(--acc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-.panel{max-width:720px;margin-top:20px}
-label{display:block;font-weight:700;margin-top:16px}label:first-child{margin-top:0}label small{display:block;font-weight:400;color:var(--sub);font-size:13px}
-textarea,input[type=text]{width:100%;margin-top:6px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd;color:var(--ink)}
-textarea{min-height:80px;resize:vertical}
-pre{background:#141c2b;color:#e8ecf4;border-radius:10px;padding:14px;font-size:13px;white-space:pre-wrap;word-break:break-all}
-.how{background:var(--soft);border-radius:10px;padding:12px 16px;margin-top:14px;font-size:15px}
-ul.list{list-style:none;margin:8px 0 24px;padding:0 20px;background:#fff;border:1px solid var(--line);border-radius:16px}
-ul.list li{padding:13px 0;border-top:1px solid var(--line)}ul.list li:first-child{border-top:0}ul.list small{display:block;color:var(--sub)}
-.ans{white-space:pre-wrap;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:260px;overflow:auto;font-size:15px}
-dt{font-weight:700;margin-top:10px}dd{margin:0;color:var(--sub)}
-footer{background:#101b2d;color:#b9c3d3;padding:34px 0;font-size:14px}
-@media(max-width:700px){header .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:6px;gap:2px}nav{width:100%;flex-wrap:wrap}nav a{padding:4px 8px;font-size:14px}section{scroll-margin-top:90px;padding:40px 0}.hero{padding:44px 0}h2{font-size:23px}}
-#run .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard",system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.top{text-align:center;padding:22px 0 8px}
+.logo{font-weight:900;font-size:34px;letter-spacing:-1px;text-decoration:none;color:var(--acc)}
+.logo span{color:var(--ink)}
+.today{color:var(--sub);font-size:14px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;padding:6px 0 12px}
+nav a{display:flex;flex-direction:column;align-items:center;gap:4px;width:76px;padding:6px 0;text-decoration:none;font-size:13px;font-weight:600;border-radius:12px}
+nav i{font-style:normal;font-size:22px;width:48px;height:48px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+nav a:hover i,nav a.on i{background:var(--soft);border-color:var(--acc)}
+nav a.on{color:var(--acc)}
+main{flex:1;width:100%}
 [data-page]{display:none}[data-page].on{display:block}
-body{min-height:100vh;display:flex;flex-direction:column;background:var(--tint)}
-main{flex:1}
-section{padding:36px 0}
-nav a.on{background:var(--acc);color:#fff}
-.hero{padding:44px 0}
-.card ul{margin:0 0 14px;padding-left:20px;font-size:15px}
+section{padding:20px 0}
+h2{font-size:21px;margin:0 0 2px}h3{font-size:16px;margin:0 0 6px}
+.sub{color:var(--sub);margin:0 0 8px;font-size:14px}
+.home{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.card p{color:var(--sub);margin:4px 0 12px;font-size:14px}
+.card ul{margin:0 0 12px;padding-left:20px}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.main,.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.panel{max-width:720px;margin-top:14px}
+label{display:block;font-weight:700;margin-top:14px}label:first-child{margin-top:0}label small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+textarea,input[type=text],input[type=password],select{width:100%;margin-top:6px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+pre{background:#1f2937;color:#eef2f7;border-radius:8px;padding:12px;font-size:13px;white-space:pre-wrap;word-break:break-all}
+.how{background:var(--soft);border-radius:8px;padding:11px 14px;margin-top:12px;font-size:14px}
+.ans{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:260px;overflow:auto}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.person{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.person.me{border:2px solid var(--acc)}
+.person header{border:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.person h3{margin:0;cursor:pointer}
+.person .count{font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.task input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--acc);cursor:pointer}
+.task span{flex:1;min-width:0;overflow-wrap:anywhere}
+.task.done span{color:var(--sub);text-decoration:line-through}
+.task em{font-style:normal;color:#d9480f;font-size:12px;margin-left:6px}
+.x{border:0;background:none;color:#9aa1ab;cursor:pointer;font-size:16px;padding:0 2px}
+.add{display:flex;gap:6px;margin-top:8px}.add input{margin:0}.add .btn{flex:none}
+.notice{background:#fff7e6;border:1px solid #ffe0a3;border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:14px}
+.steps a{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none}
+.steps b{color:var(--acc)}.steps small{color:var(--sub);white-space:nowrap}
+dt{font-weight:700;margin-top:10px}dd{margin:0;color:var(--sub)}
+footer{border-top:1px solid var(--line);background:#fff;color:var(--sub);padding:18px 0;font-size:13px;text-align:center}
+@media(max-width:760px){.home{grid-template-columns:1fr}nav a{width:23%}.logo{font-size:28px}.top{padding-top:14px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<a class="logo" href="#home">✦ YB 벤치마크</a>
-<nav><a href="#home">홈</a><a href="#start">처음이라면</a><a href="#roles">역할</a><a href="#write">문서 쓰기</a><a href="#run">실험</a><a href="#score">채점</a><a href="#meet">회의록</a><a href="#todo">할 일</a></nav>
+<div class="top"><a class="logo" href="#home">YB <span>벤치마크</span></a><div class="today" id="date"></div></div>
+<nav><a href="#home"><i>🏠</i>홈</a><a href="#todo"><i>✅</i>할 일</a><a href="#write"><i>📝</i>문서</a><a href="#run"><i>🧪</i>실험</a><a href="#score"><i>⭐</i>채점</a><a href="#meet"><i>🗒️</i>회의록</a><a href="#roles"><i>👥</i>역할</a><a href="#start"><i>🔰</i>처음</a></nav>
 </div></header>
 
-<div class="hero" data-page="home"><div class="wrap">
-<h1>우리 컴퓨터 AI와<br>클라우드 AI를 직접 비교해요</h1>
-<p>코딩을 몰라도 괜찮아요. 칸을 채우고 버튼을 누르면 돼요.</p>
-<a class="btn" href="#status">지금 할 일 보기</a><a class="btn ghost" href="#start">처음 왔어요</a>
-</div></div>
-
 <main>
-<section id="status" data-page="home"><div class="wrap">
-<h2>진행 상황</h2><p class="sub" id="progress">불러오는 중…</p>
-<div class="grid" id="steps"></div>
-<div class="how">역할은 <a href="#roles">역할 나누기 초안</a>을 보고 팀에서 정해요. 그 전에는 파란 테두리의 <b>다음 할 일</b>부터 함께 하면 돼요.</div>
+<section data-page="home"><div class="wrap home">
+<div><h2>오늘 할 일</h2><p class="sub">내 이름을 누르면 초록 테두리로 표시돼요. 끝내면 체크!</p><div data-board></div></div>
+<aside class="card"><h3>프로젝트 순서</h3><p id="progress">불러오는 중…</p><div class="steps" id="steps"></div></aside>
 </div></section>
 
-<section id="start" data-page="start"><div class="wrap">
-<h2>처음이라면</h2><p class="sub">세 가지만 하면 바로 참여할 수 있어요.</p>
-<div class="grid">
-<div class="card"><div class="num">1</div><h3>GitHub 초대 수락</h3><p>GitHub에 로그인한 뒤 초대를 받아주세요. 그래야 저장할 수 있어요.</p><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark/invitations" target="_blank" rel="noopener">초대 확인</a></div>
-<div class="card"><div class="num">2</div><h3>다음 할 일 누르기</h3><p>진행 상황에서 파란 테두리 카드의 버튼을 누르면 쓰는 곳으로 가요.</p><a class="btn" href="#status">할 일 보기</a></div>
-<div class="card"><div class="num">3</div><h3>모르면 남기기</h3><p>막히면 혼자 오래 붙잡지 말고 할 일에 한 줄 남겨요.</p><a class="btn" href="#todo">질문 남기기</a></div>
-</div>
-<div class="card panel"><h3>낯선 말</h3><dl>
-<dt>Commit changes</dt><dd>GitHub의 저장 버튼</dd>
-<dt>Ollama</dt><dd>내 컴퓨터에서 AI를 돌리는 프로그램</dd>
-<dt>모델</dt><dd>AI의 종류. 두 개를 골라 비교해요</dd>
-<dt>Issue</dt><dd>할 일이나 질문 하나</dd></dl></div>
+<section data-page="todo"><div class="wrap">
+<h2>할 일 체크</h2><p class="sub">오늘 올릴 것을 적고, 올렸으면 체크해요. 못 끝낸 일은 다음 날에도 남아요.</p>
+<div data-board></div>
+<div class="card panel"><h3>팀원 추가</h3><div class="add"><input type="text" id="newName" maxlength="12" placeholder="이름 또는 별명"><button class="btn main" id="addName">추가</button></div></div>
 </div></section>
 
 <section id="roles" data-page="roles"><div class="wrap">
@@ -97,7 +86,7 @@ nav a.on{background:var(--acc);color:#fff}
 <div class="card"><h3>① 리드·요구사항</h3><p>무엇을 고를지 기준을 정하고 팀을 이끌어요.</p><ul><li>Use Case·통과 조건·우선순위 정하기</li><li>회의 진행, 할 일 나누기</li><li>최종 모델 결정</li></ul><p>결과물: 실험 계획서</p><a class="btn" href="#write">문서 쓰기</a></div>
 <div class="card"><h3>② 모델·환경</h3><p>비교할 모델을 고르고 돌아가게 만들어요.</p><ul><li>후보 모델 2개 조사(라이선스·크기)</li><li>Ollama 설치 방법 정리</li><li>호출 코드와 설정 파일</li></ul><p>결과물: 후보 모델 비교 · pyproject.toml</p><a class="btn" href="#write">문서 쓰기</a></div>
 <div class="card"><h3>③ 로컬 실험</h3><p>우리 컴퓨터에서 실험하고 속도를 재요.</p><ul><li>평가 질문 확정</li><li>로컬 40회 실험 돌리기</li><li>결과 올리고 집계 확인</li></ul><p>결과물: 평가 질문 · 로컬 결과</p><a class="btn" href="#run">실험하러 가기</a></div>
-<div class="card"><h3>④ 클라우드 비교</h3><p>같은 질문을 클라우드 AI에도 물어봐요.</p><ul><li>어떤 서비스를 쓸지 정하기</li><li>Cloud 5문항 실행</li><li>속도·비용 비교표 만들기</li></ul><p>결과물: 클라우드 코드 · 클라우드 결과</p><a class="btn" href="#todo">할 일에 남기기</a></div>
+<div class="card"><h3>④ 클라우드 비교</h3><p>같은 질문을 클라우드 AI에도 물어봐요.</p><ul><li>어떤 서비스를 쓸지 정하기</li><li>Cloud 5문항 실행</li><li>속도·비용 비교표 만들기</li></ul><p>결과물: 클라우드 코드 · 클라우드 결과</p><a class="btn" href="#todo">할 일 적기</a></div>
 <div class="card"><h3>⑤ 품질 평가·문서</h3><p>답변에 점수를 주고 결과를 정리해요.</p><ul><li>답변 채점(다른 한 명이 같이 확인)</li><li>README와 최종 보고서 정리</li><li>회의록 모으기</li></ul><p>결과물: 채점표 · 최종 보고서</p><a class="btn" href="#score">채점하러 가기</a></div>
 </div>
 <div class="how"><b>모두 함께:</b> 개인 작업 일지 쓰기(필수) · 막힌 것 할 일에 남기기 · API 키는 올리지 않기</div>
@@ -109,7 +98,7 @@ nav a.on{background:var(--acc);color:#fff}
 <div class="card panel">
 <div id="form"></div>
 <p style="margin-top:18px"><a class="btn main" id="publish" target="_blank" rel="noopener">① 복사하고 GitHub 열기</a></p>
-<div class="how">② 열린 화면의 글상자를 클릭 → <b>Ctrl+A</b> → <b>Ctrl+V</b><br>③ 오른쪽 위 초록색 <b>Commit changes</b> 두 번<br>이미 작성된 문서는 통째로 바뀌니, 먼저 진행 상황에서 확인하세요.</div>
+<div class="how">② 열린 화면의 글상자를 클릭 → <b>Ctrl+A</b> → <b>Ctrl+V</b><br>③ 오른쪽 위 초록색 <b>Commit changes</b> 두 번<br>이미 작성된 문서는 통째로 바뀌니, 먼저 홈의 프로젝트 순서에서 확인하세요.</div>
 <p class="sub" id="copiedDoc"></p>
 </div>
 </div></section>
@@ -151,15 +140,9 @@ nav a.on{background:var(--acc);color:#fff}
 </div>
 </div></section>
 
-<section id="todo" data-page="todo"><div class="wrap">
-<h2>팀 할 일</h2><p class="sub">끝난 일은 눌러서 열고 <b>Close issue</b>. 제목에 실명은 쓰지 않아요.</p>
-<p><a class="btn main" id="newIssue" target="_blank" rel="noopener">＋ 할 일 추가</a></p>
-<h3>남은 일</h3><ul class="list" id="open"></ul>
-<h3>끝난 일</h3><ul class="list" id="closed"></ul>
-</div></section>
 </main>
 
-<footer><div class="wrap"><span id="state"></span><br>누구나 볼 수 있는 사이트예요. API 키·개인정보는 올리지 마세요.<div class="row"><button class="btn" id="reload">새로고침</button><a class="btn" href="https://github.com/hwan0625-star/YB-benchmark" target="_blank" rel="noopener">GitHub 저장소</a></div></div></footer>
+<footer><div class="wrap">누구나 볼 수 있는 사이트예요. API 키·개인정보는 올리지 마세요. · <a href="https://github.com/hwan0625-star/YB-benchmark" target="_blank" rel="noopener">GitHub 저장소</a></div></footer>
 <script>
 const REPO='hwan0625-star/YB-benchmark', GH='https://github.com/'+REPO, API='https://api.github.com/repos/'+REPO;
 const $=s=>document.querySelector(s);
@@ -203,11 +186,9 @@ let shas={};
 
 function drawSteps(){
   const done=STEPS.map(s=>!!(shas[s[4]]&&shas[s[4]]!==EMPTY[s[4]])), next=done.indexOf(false);
-  $('#steps').replaceChildren(...STEPS.map(([title,desc,to,btn,,key],i)=>{
-    const box=el('div',null,{className:'card'+(done[i]?' done':i===next?' next':'')});
-    box.append(el('span',done[i]?'✓ 작성됨':i===next?'다음 할 일':'아직 없음',{className:'tag'}),el('h3',(i+1)+'. '+title),el('p',desc),
-      el('a',done[i]?'다시 열기':btn,{href:to,className:'btn'+(i===next?' main':''),onclick:()=>{if(key){doc=key;drawForm()}}}));
-    return box}));
+  $('#steps').replaceChildren(...STEPS.map(([title,,to,,,key],i)=>{
+    const a=el('a',null,{href:to,onclick:()=>{if(key){doc=key;drawForm()}}});
+    a.append(el(i===next?'b':'span',(i+1)+'. '+title),el('small',done[i]?'✅ 완료':i===next?'지금 차례':'대기'));return a}));
 }
 
 let doc='plan';
@@ -231,7 +212,7 @@ function show(){
   const h=location.hash.slice(1), page=document.querySelector('[data-page="'+h+'"]')?h:'home';
   document.querySelectorAll('[data-page]').forEach(e=>e.classList.toggle('on',e.dataset.page===page));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page));
-  if(h!=='status')scrollTo({top:0,behavior:'instant'});else $('#status').scrollIntoView();
+  scrollTo(0,0);drawBoard();
 }
 addEventListener('hashchange',show);
 
@@ -270,17 +251,6 @@ function download(){
   const a=el('a',null,{href:URL.createObjectURL(new Blob([csv],{type:'text/csv'})),download:'quality_scores.csv'});a.click();
 }
 
-// GitHub 조회: 로그인 없이 같은 와이파이에서 시간당 60번까지라 5분간 저장해 둔다
-let stale=false;
-async function get(path,force){
-  const k='yb:'+path, old=JSON.parse(store.get(k)||'null');
-  if(old&&!force&&Date.now()-old.t<300000)return old.d;
-  const r=await fetch(API+path,{cache:'no-cache'}).catch(()=>null);
-  if(r&&r.ok){const d=await r.json();store.set(k,JSON.stringify({t:Date.now(),d}));return d}
-  if(old){stale=true;return old.d}
-  throw new Error('load');
-}
-function item(i){const li=el('li');li.append(el('a',i.title,{href:i.html_url,target:'_blank',rel:'noopener'}),el('small',i.assignees.map(a=>a.login).join(', ')||'담당 없음'));return li}
 // 파일은 조회 제한이 없는 원본 주소에서 읽는다. 처음 만든 빈 파일과 내용이 같으면 '아직 없음'
 const RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
 async function blobSha(buf){
@@ -299,22 +269,74 @@ async function loadFiles(){
     $('#progress').textContent=`${STEPS.length}단계 중 ${STEPS.filter(s=>shas[s[4]]&&shas[s[4]]!==EMPTY[s[4]]).length}단계 완료 · GitHub에 올라온 파일만 표시해요 (반영까지 5분)`;
   }catch(e){$('#progress').textContent='진행 상황을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'}
 }
-async function loadIssues(force){
-  stale=false;
-  try{
-    const real=(await get('/issues?state=all&per_page=50',force)).filter(i=>!i.pull_request);
-    for(const [state,sel,none] of [['open','#open','아직 없어요. ＋ 버튼으로 추가하세요.'],['closed','#closed','아직 없어요.']]){
-      const items=real.filter(i=>i.state===state).slice(0,state==='open'?30:5);
-      $(sel).replaceChildren(...(items.length?items.map(item):[el('li',none,{className:'sub'})]));
-    }
-    $('#state').textContent=stale?'조회가 많아 저장해 둔 할 일을 보여줘요.':'';
-  }catch(e){
-    for(const sel of ['#open','#closed']){const li=el('li');li.append(el('a','GitHub에서 할 일 보기',{href:GH+'/issues',target:'_blank',rel:'noopener'}));$(sel).replaceChildren(li)}
+// 할 일 체크판. SYNC 에 Apps Script 주소를 넣으면 팀 전체가 같이 본다. 비어 있으면 이 기기에만 저장.
+const SYNC='';
+function apply(db, op) {
+  db.members = db.members || []; db.items = db.items || [];
+  var name = String(op.name || '').trim().slice(0, 12), text = String(op.text || '').trim().slice(0, 80);
+  if (op.type === 'addMember' && name && db.members.indexOf(name) < 0 && db.members.length < 10) db.members.push(name);
+  if (op.type === 'delMember') {
+    db.members = db.members.filter(function (m) { return m !== op.name; });
+    db.items = db.items.filter(function (i) { return i.who !== op.name; });
   }
+  if (op.type === 'add' && text && db.members.indexOf(op.who) >= 0 && db.items.length < 300)
+    db.items.push({ id: String(op.id), who: op.who, text: text, date: op.today, done: '' });
+  if (op.type === 'toggle') db.items.forEach(function (i) { if (i.id === op.id) i.done = op.done ? op.today : ''; });
+  if (op.type === 'del') db.items = db.items.filter(function (i) { return i.id !== op.id; });
+  if (op.today) {
+    var old = new Date(Date.parse(op.today) - 14 * 86400000).toISOString().slice(0, 10);
+    db.items = db.items.filter(function (i) { return !i.done || i.done >= old; });
+  }
+  return db;
 }
-function load(force){loadFiles();loadIssues(force)}
-$('#newIssue').href=GH+'/issues/new?body='+encodeURIComponent('- 무엇을:\n- 누가:\n- 언제까지:\n- 막힌 것: 없음');
-$('#reload').onclick=()=>load(true);
+
+const day=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+let db=JSON.parse(store.get('yb:board')||'{}'), message='';
+async function send(op){
+  op=Object.assign({today:day()},op);
+  if(!SYNC){db=apply(db,op);store.set('yb:board',JSON.stringify(db));drawBoard();return}
+  try{
+    const r=await (await fetch(SYNC,{method:'POST',body:JSON.stringify({code:store.get('yb:code'),op})})).json();
+    if(r.error){message='code'}else{db=r.db;message=''}
+  }catch(e){message='net'}
+  drawBoard();
+}
+function drawBoard(){
+  const today=day(), me=store.get('yb:me');
+  document.querySelectorAll('[data-board]').forEach(box=>{
+    const kids=[];
+    if(!SYNC)kids.push(el('div','아직 공유 연결 전이라 체크가 이 기기에만 저장돼요.',{className:'notice'}));
+    if(message==='net')kids.push(el('div','연결이 안 돼서 저장하지 못했어요. 잠시 뒤 다시 눌러주세요.',{className:'notice'}));
+    if(message==='code'){
+      const n=el('div','팀 비밀번호를 입력하세요.',{className:'notice'}), row=el('div',null,{className:'add'}), i=el('input',null,{type:'password'});
+      row.append(i,el('button','확인',{className:'btn main',onclick:()=>{store.set('yb:code',i.value.trim());send({type:'get'})}}));n.append(row);box.replaceChildren(n);return}
+    const grid=el('div',null,{className:'board'});
+    for(const who of db.members||[]){
+      const list=(db.items||[]).filter(i=>i.who===who&&(i.date===today||!i.done||i.done===today));
+      const card=el('div',null,{className:'person'+(who===me?' me':'')}), top=el('header'), form=el('form',null,{className:'add'});
+      top.append(el('h3',who,{onclick:()=>{store.set('yb:me',who);drawBoard()}}),
+        el('span',list.length?`${list.filter(i=>i.done).length}/${list.length} 완료`:'비어 있음',{className:'count'}),
+        el('button','×',{className:'x',title:'팀원 빼기',onclick:()=>{if(confirm(who+' 칸과 할 일을 지울까요?'))send({type:'delMember',name:who})}}));
+      card.append(top);
+      for(const t of list){
+        const row=el('div',null,{className:'task'+(t.done?' done':'')}), text=el('span',t.text);
+        if(!t.done&&t.date<today)text.append(el('em',t.date.slice(5).replace('-','/')+'부터'));
+        row.append(el('input',null,{type:'checkbox',checked:!!t.done,onchange:e=>send({type:'toggle',id:t.id,done:e.target.checked})}),text,
+          el('button','×',{className:'x',title:'지우기',onclick:()=>send({type:'del',id:t.id})}));
+        card.append(row)}
+      const input=el('input',null,{type:'text',placeholder:'오늘 올릴 것',maxLength:80});
+      form.append(input,el('button','추가',{className:'btn'}));
+      form.onsubmit=e=>{e.preventDefault();if(input.value.trim())send({type:'add',who,text:input.value,id:Date.now()+''+Math.random().toString(36).slice(2,6)})};
+      card.append(form);grid.append(card)}
+    if(!(db.members||[]).length){const c=el('div',null,{className:'card'});c.append(el('p','아직 팀원 이름이 없어요. 먼저 이름을 추가하세요.'),el('a','팀원 추가하러 가기',{className:'btn main',href:'#todo'}));grid.append(c)}
+    kids.push(grid);box.replaceChildren(...kids);
+  });
+}
+$('#addName').onclick=()=>{const i=$('#newName');if(i.value.trim()){send({type:'addMember',name:i.value});i.value=''}};
+$('#newName').onkeydown=e=>{if(e.key==='Enter')$('#addName').click()};
+$('#date').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
+function load(){loadFiles();send({type:'get'})}
+addEventListener('focus',()=>send({type:'get'}));
 
 const fields=[...document.querySelectorAll('[data-k]')];
 fields.forEach(f=>{f.value=store.get('ybm:'+f.dataset.k);f.oninput=()=>store.set('ybm:'+f.dataset.k,f.value)});
