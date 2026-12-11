@@ -161,6 +161,8 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .three .card p{margin:8px 0 16px}.three b{color:var(--acc)}
 .three a,.body a.go{color:var(--acc);font-weight:600}
+.quick.roles{margin:0 0 16px;flex-wrap:wrap}.quick.roles button.on{background:var(--acc);color:#fff}
+.three ul{padding-left:18px;margin:8px 0 12px}.three .card.now{border-color:var(--acc)}
 .note{background:#e9ebef;border-radius:10px;padding:12px 16px;margin-top:16px;font-size:14px}
 .last{margin-top:16px}.last a{text-decoration:underline}
 @media(max-width:900px){
@@ -207,7 +209,7 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 <a href="#plan" data-nav="plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>일정</a>
 <a href="#step" data-nav="step"><svg viewBox="0 0 24 24"><path d="M4 20h5v-5h5v-5h6"/></svg>단계</a>
 <a href="#meet" data-nav="meet"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg>회의록</a>
-<a href="#help" data-nav="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.3-1 .8-1 1.7M12 17v.5"/></svg>도움말</a>
+<a href="#help" data-nav="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.3-1 .8-1 1.7M12 17v.5"/></svg>역할</a>
 </nav>
 <div class="meta"><span class="date" id="date"></span><button class="pill-btn" id="save" aria-expanded="false"><i></i><span></span></button><div class="tip" id="tip" hidden></div></div>
 </div></header>
@@ -241,7 +243,7 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 </section>
 
 <section data-page="step">
-<h1>단계</h1><p class="lead">1단계부터 차례로 하면 돼요. 눌러서 한 단계씩 보세요.</p>
+<h1>단계</h1><p class="lead">결과물이 쌓이는 순서예요. 할 일은 <a href="#help"><u>역할별로 동시에</u></a> 해요.</p>
 <div class="split">
 <div class="card rail steps" id="rail"></div>
 <div class="card">
@@ -299,9 +301,9 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 </section>
 
 <section data-page="help">
-<h1>도움말</h1><p class="lead">처음이라면 여기부터 보세요.</p>
-<div class="seg2" id="helpTabs"><button class="on" data-h="how">쓰는 법</button><button data-h="roles">역할 나누기(초안)</button></div>
-<div id="h-how">
+<h1>역할</h1><p class="lead">내 역할을 누르면 할 일이 보여요. 누가 맡을지는 아직 안 정했어요.</p>
+<div class="seg2" id="helpTabs"><button class="on" data-h="roles">역할별 할 일</button><button data-h="how">쓰는 법</button></div>
+<div id="h-how" hidden>
 <div class="three">
 <div class="card"><b>1</b><p>오늘에서 내 이름을 고르고 오늘 올릴 것을 체크해요.</p><a href="#home">오늘로 가기 ›</a></div>
 <div class="card"><b>2</b><p>일정에 할 일을 날짜·담당과 함께 적고, 단계에서 지금 차례인 칸을 채워요.</p><a href="#plan">일정으로 가기 ›</a> · <a href="#step">단계로 가기 ›</a></div>
@@ -309,13 +311,10 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 </div>
 <div class="note"><b>모두 함께:</b> 개인 작업 일지 쓰기(필수) · 막힌 것은 할 일에 남기기 · API 키는 올리지 않기</div>
 </div>
-<div id="h-roles" class="card" hidden>
-<p class="small" style="margin-bottom:12px">팀 회의에서 정하기 전의 제안이에요. 담당자는 아직 안 정해졌어요.</p>
-<details name="role"><summary><b>1</b><span>리드·요구사항<small>무엇을 고를지 기준을 정하고 팀을 이끌어요.</small></span></summary><div class="body"><ul><li>Use Case·통과 조건·우선순위 정하기</li><li>회의 진행, 할 일 나누기</li><li>최종 모델 결정</li></ul><p>결과물: 실험 계획서</p><a class="go" href="#step/1">계획서 쓰기 ›</a></div></details>
-<details name="role"><summary><b>2</b><span>모델·환경<small>비교할 모델을 고르고 돌아가게 만들어요.</small></span></summary><div class="body"><ul><li>후보 모델 2개 조사(라이선스·크기)</li><li>Ollama 설치 방법 정리</li><li>호출 코드와 설정 파일</li></ul><p>결과물: 후보 모델 비교 · pyproject.toml</p><a class="go" href="#step/2">후보 모델 정리하기 ›</a></div></details>
-<details name="role"><summary><b>3</b><span>로컬 실험<small>우리 컴퓨터에서 실험하고 속도를 재요.</small></span></summary><div class="body"><ul><li>평가 질문 확정</li><li>로컬 40회 실험 돌리기</li><li>결과 올리고 집계 확인</li></ul><p>결과물: 평가 질문 · 로컬 결과</p><a class="go" href="#step/4">실험하러 가기 ›</a></div></details>
-<details name="role"><summary><b>4</b><span>클라우드 비교<small>같은 질문을 클라우드 AI에도 물어봐요.</small></span></summary><div class="body"><ul><li>어떤 서비스를 쓸지 정하기</li><li>Cloud 5문항 실행</li><li>속도·비용 비교표 만들기</li></ul><p>결과물: 클라우드 코드 · 클라우드 결과</p><a class="go" href="#home">할 일 적기 ›</a></div></details>
-<details name="role"><summary><b>5</b><span>품질 평가·문서<small>답변에 점수를 주고 결과를 정리해요.</small></span></summary><div class="body"><ul><li>답변 채점(다른 한 명이 같이 확인)</li><li>README와 최종 보고서 정리</li><li>회의록 모으기</li></ul><p>결과물: 채점표 · 최종 보고서</p><a class="go" href="#step/5">채점하러 가기 ›</a></div></details>
+<div id="h-roles">
+<div class="quick big roles" id="rolePick"></div>
+<div id="roleView"></div>
+<div class="note">5명이 <b>동시에</b> 시작해서 서로 기다리지 않아요. 주제는 아직 안 나왔고, 나오면 할 일이 바뀔 수 있어요.</div>
 </div>
 <p class="small last">누구나 볼 수 있는 사이트예요. API 키·개인정보는 올리지 마세요. · <a href="https://github.com/hwan0625-star/YB-benchmark" target="_blank" rel="noopener">GitHub 저장소</a></p>
 </section>
@@ -427,6 +426,25 @@ const pick=(box,key,v)=>$$(box+' button').forEach(b=>b.classList.toggle('on',b.d
 function homeTab(t){$('.home').dataset.tab=t;pick('#seg','t',t)}
 function helpTab(t){pick('#helpTabs','h',t);$('#h-how').hidden=t!=='how';$('#h-roles').hidden=t!=='roles'}
 tabs('#seg','t',homeTab);tabs('#helpTabs','h',helpTab);
+
+// 역할: [이름, 주제 나오면 바로, 그다음, 바로가기, 바로가기 글]
+const ROLES=[
+ ['리드·요구사항',['실험 계획서 쓰기 (어디에 쓸지·통과 조건·우선순위)'],['회의 진행, 막힌 것 풀기','각자 쓴 것을 보고 결론 쓰기'],'#step/1','계획서 쓰기'],
+ ['모델·환경',['Ollama 설치','후보 모델 2개 조사 (라이선스·크기)'],['3·4번 실험 환경 돕기','모델 비교 부분 쓰기'],'#step/2','후보 모델 정리하기'],
+ ['로컬 실험',['Ollama 설치','평가 질문 초안 만들기 (다 같이 확인)'],['내 컴퓨터에서 실험 (4번과 동시에)','로컬 결과 부분 쓰기'],'#step/3','평가 질문 적기'],
+ ['클라우드 비교',['무료로 쓸 서비스 고르기','호출 방법 준비 (API 키는 올리지 않기)'],['클라우드 실험 (3번과 동시에)','속도·비용 비교 부분 쓰기'],'#home','오늘 할 일에 적기'],
+ ['평가·문서',['채점 기준 정하기','보고서 뼈대 만들기'],['답변 채점 (다른 한 명이 같이 확인)','각자 쓴 부분 합치기'],'#step/5','채점 화면 보기']];
+function drawRole(){
+  const n=Number(store.get('yb:role')), r=ROLES[n-1];
+  $('#rolePick').replaceChildren(...ROLES.map((x,i)=>el('button',(i+1)+'. '+x[0],{type:'button',className:i===n-1?'on':'',onclick:()=>{store.set('yb:role',i+1);drawRole()}})));
+  const block=(title,list,cls)=>{const c=el('div',null,{className:'card '+(cls||'')}),u=el('ul');u.append(...list.map(t=>el('li',t)));c.append(el('h2',title),u);return c};
+  const box=el('div',null,{className:'three'});
+  box.append(block('지금 할 일 (주제 전, 모두)',['개인 작업 일지 쓰고 체크 (필수)','오늘 화면에서 내 이름 고르기'],'now'));
+  if(r){const next=block('주제 나오면 바로',r[1]);next.append(el('a',r[4]+' ›',{href:r[3],className:'go'}));box.append(next,block('그다음',r[2]))}
+  else box.append(el('p','위에서 역할을 누르면 주제가 나온 뒤 할 일이 보여요.',{className:'small'}));
+  $('#roleView').replaceChildren(box);
+}
+drawRole();
 
 // 실험 명령어
 const safe=s=>s.replace(/[^A-Za-z0-9._:\/-]/g,'');
