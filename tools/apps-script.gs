@@ -36,6 +36,12 @@ function apply(db, op) {
   if (!db.musts) db.musts = [{ id: 'log', text: '개인 작업 일지', each: true, done: {} }];
   if (db.members.indexOf(db.leader) < 0) db.leader = '';
   var lead = !!db.leader && op.by === db.leader;
+  // 노션 주소는 공유 저장소에만 둔다(공개 코드에 적지 않음). https 노션 주소만 받는다
+  db.notion = db.notion || '';
+  if (op.type === 'setNotion' && lead) {
+    var url = String(op.url || '').trim();
+    if (!url || (url.length <= 500 && /^https:\/\/([a-z0-9-]+\.)*notion\.(so|site|com)([\/?#]\S*)?$/i.test(url))) db.notion = url;
+  }
   if (op.type === 'setLeader' && !db.leader && db.members.indexOf(op.name) >= 0) db.leader = op.name;
   if (op.type === 'dropLeader' && lead) db.leader = '';
   if (op.type === 'addMust' && lead && text && db.musts.length < 10 && !db.musts.some(function (m) { return m.text === text; }))

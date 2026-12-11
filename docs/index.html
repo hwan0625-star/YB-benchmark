@@ -103,6 +103,7 @@ dialog::backdrop{background:rgba(21,24,30,.5)}
 dialog .field{margin-bottom:12px}
 dialog .head{align-items:center;margin-bottom:4px}
 .copied{background:var(--ok-soft);color:#0d6e3a;border:2px solid var(--ok);border-radius:12px;padding:16px;text-align:center;font-size:19px;font-weight:800;margin-bottom:12px}
+.btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btns>.btn:first-child{flex:1}
 .copied small{display:block;font-size:13px;font-weight:600;margin-top:4px}
 /* 일정 */
 select,input[type=date]{width:100%;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px;font:500 15px Pretendard,system-ui,sans-serif;color:var(--ink)}
@@ -263,7 +264,9 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 <div id="paneDoc">
 <p class="warn" id="warn" hidden></p>
 <div id="form"></div>
-<a class="btn main wide" id="publish" target="_blank" rel="noopener">① 복사하고 GitHub 열기</a>
+<p class="warn goal" hidden></p>
+<div class="btns" style="margin-bottom:12px"><button type="button" class="btn main" id="docCopy">복사하기 (노션용)</button><span class="notion"></span></div>
+<a class="btn wide" id="publish" target="_blank" rel="noopener">① 복사하고 GitHub 열기</a>
 <p class="status" id="copiedDoc" role="status"></p>
 <ol class="how" start="2"><li>열린 화면의 글상자를 클릭 → <b>Ctrl+A</b> → <b>Ctrl+V</b></li><li>오른쪽 위 초록색 <b>Commit changes</b> 두 번</li></ol>
 </div>
@@ -303,7 +306,8 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 <label class="field">다음에 이야기할 것<input type="text" data-k="agenda"></label>
 </div>
 </div>
-<div class="row"><button class="btn main wide" id="copy">회의록 복사</button><button class="btn text" id="clear">비우기</button></div>
+<p class="warn goal" hidden></p>
+<div class="row"><button class="btn main wide" id="copy">회의록 복사</button><span class="notion"></span><button class="btn text" id="clear">비우기</button></div>
 <p class="status" id="copied" role="status"></p>
 <p class="small">적은 내용은 이 기기에만 남아요.</p>
 </div>
@@ -316,7 +320,7 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 <div class="three">
 <div class="card"><b>1</b><p>오늘에서 내 이름을 고르고 오늘 올릴 것을 체크해요.</p><a href="#home">오늘로 가기 ›</a></div>
 <div class="card"><b>2</b><p>일정에 할 일을 날짜·담당과 함께 적고, 단계에서 지금 차례인 칸을 채워요.</p><a href="#plan">일정으로 가기 ›</a> · <a href="#step">단계로 가기 ›</a></div>
-<div class="card"><b>3</b><p>'개인 작업 일지'를 눌러 쓰고 복사해 노션에 붙여넣어요. 회의록도 같아요.</p><a href="#meet">회의록으로 가기 ›</a></div>
+<div class="card"><b>3</b><p>오늘의 할 일을 눌러 쓰고, 복사해서 노션에 붙여넣어요. 복사하면 체크돼요.</p><a href="#meet">회의록으로 가기 ›</a></div>
 </div>
 <div class="note"><b>모두 함께:</b> 개인 작업 일지 쓰기(필수) · 막힌 것은 할 일에 남기기 · API 키는 올리지 않기</div>
 </div>
@@ -330,16 +334,13 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 </main>
 
 <dialog id="log" aria-labelledby="logTitle">
-<div class="head"><h2 id="logTitle">개인 작업 일지</h2><button type="button" class="x" id="logClose" aria-label="닫기">×</button></div>
+<div class="head"><h2 id="logTitle"></h2><button type="button" class="x" id="logClose" aria-label="닫기">×</button></div>
 <p class="small" id="logWho" style="margin-bottom:12px"></p>
-<label class="field">오늘 한 일<textarea data-l="did" placeholder="예) Ollama 설치하고 모델 1개 실행해 봤어요"></textarea></label>
-<label class="field">막힌 점<small>없으면 비워 두세요</small><textarea data-l="stuck" placeholder="예) 모델 내려받기가 중간에 멈췄어요"></textarea></label>
-<label class="field">어떻게 풀었나<textarea data-l="fix" placeholder="예) 같은 명령어를 다시 실행하니 이어서 받아졌어요"></textarea></label>
-<label class="field">내일 할 일<textarea data-l="next" placeholder="예) 평가 질문 초안 2개 써 보기"></textarea></label>
+<div id="logForm"></div>
 <div class="copied" id="logDone" role="status" hidden>복사했어요! 노션에 붙여넣으세요 (Ctrl+V)<small>휴대폰은 노션 글칸을 길게 눌러 '붙여넣기' · 체크도 했어요</small></div>
 <p class="warn" id="logWarn" role="alert" hidden></p>
-<textarea id="logText" aria-label="일지 전체 글" readonly hidden></textarea>
-<button type="button" class="btn main" id="logCopy" style="width:100%">복사하기</button>
+<textarea id="logText" aria-label="복사할 전체 글" readonly hidden></textarea>
+<div class="btns"><button type="button" class="btn main" id="logCopy">복사하기</button><span class="notion"></span></div>
 <p class="small" style="margin-top:8px">쓰던 내용은 이 기기에만 저장돼요. 팀에는 체크했는지만 보여요.</p>
 <button type="button" class="btn text" id="logUncheck" hidden>체크 해제</button>
 </dialog>
@@ -365,7 +366,8 @@ compare:{name:'후보 모델 비교',path:'docs/model-comparison.md',fields:[
  make:v=>{const a=v.a.split('/').map(s=>s.trim()),b=v.b.split('/').map(s=>s.trim());return `# 후보 모델 비교\n\n| 항목 | 모델 A | 모델 B |\n|---|---|---|\n`+['모델 이름·태그','License','양자화','크기'].map((n,i)=>`| ${n} | ${a[i]||''} | ${b[i]||''} |`).join('\n')+`\n\n## 고른 이유\n\n${v.why}\n`}},
 questions:{name:'평가 질문',path:'data/questions.json',fields:[
  ['q','평가 질문','한 줄에 질문 하나. 두 모델에게 똑같이 물어봐요.']],
- make:v=>JSON.stringify(lines(v.q).map((q,i)=>({id:i+1,question:q})),null,2)+'\n'},
+ make:v=>JSON.stringify(lines(v.q).map((q,i)=>({id:i+1,question:q})),null,2)+'\n',
+ note:v=>`# 평가 질문\n\n${lines(v.q).map((q,i)=>(i+1)+'. '+q).join('\n')}\n`},
 report:{name:'최종 보고서',path:'docs/final-selection-report.md',fields:[
  ['sum','결과 요약','속도와 점수를 몇 줄로'],
  ['pick','고른 모델과 이유',''],
@@ -426,11 +428,22 @@ function drawForm(){
     if(hint)l.append(el('small',hint));l.append(t);return l}));
   $('#publish').href=GH+'/edit/main/'+d.path;$('#copiedDoc').textContent='';
 }
+const docValues=()=>Object.fromEntries($$('[data-f]').map(t=>[t.dataset.f,t.value.trim()]));
+function copyDoc(text,ok){
+  navigator.clipboard.writeText(text).then(()=>{$('#copiedDoc').textContent=ok;finishGoal()},()=>$('#copiedDoc').textContent='복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.');
+}
+const emptyDoc=v=>{if(Object.values(v).some(Boolean))return false;$('#copiedDoc').textContent='먼저 칸을 채워주세요.';return true};
 $('#publish').onclick=e=>{
-  const v=Object.fromEntries($$('[data-f]').map(t=>[t.dataset.f,t.value.trim()]));
-  if(!Object.values(v).some(Boolean)){e.preventDefault();$('#copiedDoc').textContent='먼저 칸을 채워주세요.';return}
-  navigator.clipboard.writeText(DOCS[doc].make(v)).then(()=>$('#copiedDoc').textContent='복사했어요. 새로 열린 화면에서 ②번을 하세요.',()=>$('#copiedDoc').textContent='복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.');
+  const v=docValues();
+  if(emptyDoc(v)){e.preventDefault();return}
+  copyDoc(DOCS[doc].make(v),'복사했어요. 새로 열린 화면에서 ②번을 하세요.');
 };
+$('#docCopy').onclick=()=>{const v=docValues(),d=DOCS[doc];if(!emptyDoc(v))copyDoc((d.note||d.make)(v),'복사했어요! 노션에 붙여넣으세요 (Ctrl+V)')};
+
+// 오늘 할 일에서 회의록·단계 화면으로 온 경우: 복사에 성공하면 그 할 일을 체크한다
+let goal=null;
+function drawGoal(){for(const p of $$('.goal')){p.hidden=!goal;p.textContent=goal?`'${goal.text}' 할 일: 칸을 채우고 복사하면 체크돼요.`:''}}
+function finishGoal(){if(!goal)return;goal.check(true);for(const p of $$('.goal'))p.textContent=`'${goal.text}' 할 일을 체크했어요.`;goal=null}
 
 // 화면 전환: 누른 화면만 보여준다
 const page=()=>{const h=location.hash.slice(1).split('/')[0];return ['plan','step','meet','help'].includes(h)?h:'home'};
@@ -438,6 +451,8 @@ function show(){
   const h=location.hash.slice(1), old={write:'step',run:'step/4',score:'step/5',roles:'help',start:'help'}[h];
   if(old){history.replaceState(null,'','#'+old)}
   const p=page();
+  if(goal&&location.hash!==goal.hash)goal=null;
+  drawGoal();
   if(p!=='plan'&&editing)resetForm();
   $$('[data-page]').forEach(e=>e.classList.toggle('on',e.dataset.page===p));
   $$('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===p));
@@ -543,6 +558,12 @@ function apply(db, op) {
   if (!db.musts) db.musts = [{ id: 'log', text: '개인 작업 일지', each: true, done: {} }];
   if (db.members.indexOf(db.leader) < 0) db.leader = '';
   var lead = !!db.leader && op.by === db.leader;
+  // 노션 주소는 공유 저장소에만 둔다(공개 코드에 적지 않음). https 노션 주소만 받는다
+  db.notion = db.notion || '';
+  if (op.type === 'setNotion' && lead) {
+    var url = String(op.url || '').trim();
+    if (!url || (url.length <= 500 && /^https:\/\/([a-z0-9-]+\.)*notion\.(so|site|com)([\/?#]\S*)?$/i.test(url))) db.notion = url;
+  }
   if (op.type === 'setLeader' && !db.leader && db.members.indexOf(op.name) >= 0) db.leader = op.name;
   if (op.type === 'dropLeader' && lead) db.leader = '';
   if (op.type === 'addMust' && lead && text && db.musts.length < 10 && !db.musts.some(function (m) { return m.text === text; }))
@@ -581,7 +602,7 @@ function apply(db, op) {
 const day=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
 let db=JSON.parse(store.get('yb:board')||'{}'), message='';
 // 서버가 필수 항목을 아는 새 버전일 때만 필수 기능을 보여준다
-let ready=!SYNC;
+let ready=!SYNC, notionReady=!SYNC;
 // 팀 공유: 못 보낸 변경은 남겨 두었다가 순서대로 다시 보낸다(요청은 한 번에 하나씩)
 const pending=JSON.parse(store.get('yb:pending')||'[]');
 const savePending=()=>store.set('yb:pending',JSON.stringify(pending));
@@ -599,7 +620,7 @@ async function sync(){
       const r=await (await fetch(SYNC,{method:'POST',body:JSON.stringify({code:store.get('yb:code'),op})})).json();
       if(r.error){message='code';break}
       if(op===pending[0]){pending.shift();savePending()}
-      ready=!!r.db.musts;db=pending.reduce((d,o)=>apply(d,o),r.db);message='';
+      ready=!!r.db.musts;notionReady=r.db.notion!==undefined;db=pending.reduce((d,o)=>apply(d,o),r.db);message='';
     }while(pending.length);
   }catch(e){message='net'}
   drawBoard();
@@ -629,7 +650,7 @@ const md=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8));
 const addDays=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
 const monday=d=>addDays(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7));
 let adding=false, managing=false;
-const draft={task:'',name:'',code:'',must:''};
+const draft={task:'',name:'',code:'',must:'',notion:''};
 let setting=false, mustEach=true;
 const musts=()=>ready?db.musts||[]:[];
 const checked=m=>m.done[day()]||[];
@@ -637,7 +658,7 @@ const mustDone=(m,who)=>m.each?checked(m).includes(who):checked(m).length>0;
 // 이름 한 사람의 오늘 목록: [글, 끝냈는지]. 팀에서 한 번인 것은 개인 몫에서 뺀다
 const doneList=who=>[...musts().filter(m=>m.each).map(m=>[m.text,mustDone(m,who)]),...todayOf(who).map(t=>[t.text,!!t.done])];
 function inputForm(kind,placeholder,label,onText,cls){
-  const f=el('form',null,{className:cls||''}), i=el('input',null,{type:kind==='code'?'password':'text',placeholder,value:draft[kind],maxLength:kind==='name'?12:80});
+  const f=el('form',null,{className:cls||''}), i=el('input',null,{type:kind==='code'?'password':'text',placeholder,value:draft[kind],maxLength:kind==='name'?12:kind==='notion'?500:80});
   i.dataset.k2=kind;i.setAttribute('aria-label',placeholder);i.oninput=()=>draft[kind]=i.value;
   f.append(i,el('button',label,{className:'btn main'}));
   f.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;draft[kind]='';i.value='';onText(v)};
@@ -677,22 +698,24 @@ function drawBoard(){
       const add=text=>send({type:'add',who:me,text,id:uid()});
       const left=QUICK.filter(q=>!mine.some(t=>t.text===q)&&!must.some(m=>m.text===q));
       const quick=el('div',null,{className:'quick'+(mine.length?'':' big')});
-      quick.append(...left.map(q=>button('+ '+q,'',()=>add(q))));
+      quick.append(...left.map(q=>button('+ '+q,'',()=>{
+        const id=uid();send({type:'add',who:me,text:q,id});
+        openTask(me,q,id,v=>send({type:'toggle',id,done:v}),false)})));
       if(!total)kids.push(empty('오늘 올릴 것이 아직 없어요','아래에서 골라 넣거나 직접 적어보세요.'));
       else{
         const list=el('div',null,{className:'list'});
         list.append(...must.map(m=>{
           const done=mustDone(m,me), row=el('div',null,{className:'task'+(done?' done':'')}), label=el('label');
-          const check=v=>send({type:'mustToggle',id:m.id,me,done:v}), write=m.text===LOG?()=>openLog(me,check,done):null;
-          label.append(el('input',null,{type:'checkbox',checked:done,onchange:e=>check(e.target.checked),onclick:write&&(e=>{e.preventDefault();write()})}),el('span',m.text));
+          const check=v=>send({type:'mustToggle',id:m.id,me,done:v}), write=()=>openTask(me,m.text,m.id,check,done);
+          label.append(taskBox(m.text,done,check,write),el('span',m.text));
           row.append(label,el('b',m.each?'필수':done?checked(m)[0]+' 완료':'필수 · 팀에서 한 번',{className:'tag must'}));
-          if(write)row.append(button(done?'고치기':'쓰기 ›','open',write));return row}));
+          row.append(button(done?'고치기':'쓰기 ›','open',write));return row}));
         list.append(...mine.map(t=>{
           const row=el('div',null,{className:'task'+(t.done?' done':'')}), label=el('label');
-          const check=v=>send({type:'toggle',id:t.id,done:v}), write=t.text===LOG?()=>openLog(me,check,!!t.done):null;
-          label.append(el('input',null,{type:'checkbox',checked:!!t.done,onchange:e=>check(e.target.checked),onclick:write&&(e=>{e.preventDefault();write()})}),el('span',t.text));
+          const check=v=>send({type:'toggle',id:t.id,done:v}), write=()=>openTask(me,t.text,t.id,check,!!t.done);
+          label.append(taskBox(t.text,!!t.done,check,write),el('span',t.text));
           row.append(label);
-          if(write)row.append(button(t.done?'고치기':'쓰기 ›','open',write));
+          row.append(button(t.done?'고치기':'쓰기 ›','open',write));
           if(!t.done&&t.date<day())row.append(el('em',md(t.date)+'부터'));
           const x=button('×','x',()=>send({type:'del',id:t.id}));x.setAttribute('aria-label',t.text+' 지우기');row.append(x);return row}));
         kids.push(list);
@@ -702,6 +725,7 @@ function drawBoard(){
       if(ready)kids.push(leaderBox(me));
     }
   }
+  drawNotion();
   const oldList=box.querySelector('.list'), top=oldList?oldList.scrollTop:0;
   box.replaceChildren(...kids);
   const newList=box.querySelector('.list');if(newList)newList.scrollTop=top;
@@ -720,28 +744,42 @@ function drawBoard(){
     row.append(el('strong',m),bar,el('small',list.length?k+'/'+list.length:'-'));return row}):[el('p','이름을 넣으면 여기에 보여요.',{className:'small'})]));
 }
 
-// 개인 작업 일지: 눌러서 쓰고, 복사에 성공해야 체크된다. 글은 이 기기에만 두고 서버에는 체크 여부만 보낸다.
+// 할 일 쓰기: 눌러서 쓰고, 복사에 성공해야 체크된다. 글은 이 기기에만 두고 서버에는 체크 여부만 보낸다.
 const LOG='개인 작업 일지';
-const logBox=$('#log'), logFields=[...logBox.querySelectorAll('[data-l]')];
+// 이미 화면이 있는 일은 그 화면을 쓴다
+const PAGES=[[/회의록/,'#meet'],[/계획서/,'#step/1'],[/후보 ?모델|모델 ?조사/,'#step/2'],[/평가 ?질문/,'#step/3'],[/보고서/,'#step/6']];
+const pageOf=text=>text===LOG?'':(PAGES.find(p=>p[0].test(text))||['',''])[1];
+const FORMS={
+  log:[['did','오늘 한 일','예) Ollama 설치하고 모델 1개 실행해 봤어요'],['stuck','막힌 점','예) 모델 내려받기가 중간에 멈췄어요','없으면 비워 두세요','없음'],['fix','어떻게 풀었나','예) 같은 명령어를 다시 실행하니 이어서 받아졌어요'],['next','내일 할 일','예) 평가 질문 초안 2개 써 보기']],
+  task:[['did','한 일','예) 무료 클라우드 서비스 2곳을 알아봤어요'],['result','결과','예) 1곳은 가입 없이 바로 써 볼 수 있어요'],['stuck','막힌 점','예) 호출 횟수 제한을 못 찾았어요','없으면 비워 두세요','없음']]};
+// 안 한 일의 네모를 누르면 체크 대신 작성 화면. 끝낸 일은 화면이 따로 있는 일만 바로 해제
+function taskBox(text,done,check,write){
+  return el('input',null,{type:'checkbox',checked:done,onchange:e=>check(e.target.checked),onclick:e=>{if(done&&pageOf(text))return;e.preventDefault();write()}});
+}
+const logBox=$('#log');
 let logNow=null;
-function openLog(me,check,done){
-  const date=day(), key='yb:log:'+date+':'+me, saved=store.get(key);
-  const v=saved?JSON.parse(saved):{did:todayOf(me).filter(i=>i.done&&i.text!==LOG).map(i=>i.text).join('\n')};
-  logNow={me,date,key,check};
-  logFields.forEach(f=>{f.value=v[f.dataset.l]||'';f.oninput=()=>{
-    store.set(key,JSON.stringify(Object.fromEntries(logFields.map(x=>[x.dataset.l,x.value]))));
-    $('#logDone').hidden=$('#logWarn').hidden=$('#logText').hidden=true}});
+function openTask(me,text,id,check,done){
+  const hash=pageOf(text);
+  if(hash){goal={check,text,hash};if(location.hash===hash)drawGoal();else location.hash=hash;scrollTo(0,0);return}
+  const log=text===LOG, date=day(), fields=FORMS[log?'log':'task'], key=log?'yb:log:'+date+':'+me:'yb:task:'+id+':'+me, saved=store.get(key);
+  const v=saved?JSON.parse(saved):log?{did:todayOf(me).filter(i=>i.done&&i.text!==LOG).map(i=>i.text).join('\n')}:{};
+  logNow={check,fields,head:log?`${date} ${me} 작업 일지`:`${date} ${me} · ${text}`};
+  const hide=()=>{$('#logDone').hidden=$('#logWarn').hidden=$('#logText').hidden=true};
+  $('#logForm').replaceChildren(...fields.map(([k,title,example,hint])=>{
+    const l=el('label',title,{className:'field'}), t=el('textarea',null,{value:v[k]||'',placeholder:example});t.dataset.l=k;
+    t.oninput=()=>{v[k]=t.value;store.set(key,JSON.stringify(v));hide()};
+    if(hint)l.append(el('small',hint));l.append(t);return l}));
+  $('#logTitle').textContent=text;
   $('#logWho').textContent=md(date)+' · '+me;
-  $('#logDone').hidden=$('#logWarn').hidden=$('#logText').hidden=true;
-  $('#logUncheck').hidden=!done;
+  hide();$('#logUncheck').hidden=!done;
   logBox.showModal();
 }
 const logWarn=text=>{$('#logWarn').textContent=text;$('#logWarn').hidden=false};
 $('#logClose').onclick=()=>logBox.close();
 $('#logCopy').onclick=async()=>{
-  const v=Object.fromEntries(logFields.map(f=>[f.dataset.l,f.value.trim()]));
-  if(!v.did){logWarn("'오늘 한 일'을 먼저 적어주세요.");logFields[0].focus();return}
-  const text=`## ${logNow.date} ${logNow.me} 작업 일지\n\n### 오늘 한 일\n${v.did}\n\n### 막힌 점\n${v.stuck||'없음'}\n\n### 어떻게 풀었나\n${v.fix||'-'}\n\n### 내일 할 일\n${v.next||'-'}\n`;
+  const boxes=$$('#logForm textarea'), v=boxes.map(t=>t.value.trim());
+  if(!v[0]){logWarn(`'${logNow.fields[0][1]}'을 먼저 적어주세요.`);boxes[0].focus();return}
+  const text=`## ${logNow.head}\n`+logNow.fields.map((f,i)=>`\n### ${f[1]}\n${v[i]||f[4]||'-'}\n`).join('');
   try{await navigator.clipboard.writeText(text)}
   catch(e){const t=$('#logText');t.value=text;t.hidden=false;t.select();logWarn('자동 복사가 안 됐어요. 아래 글을 직접 복사한 뒤 다시 눌러주세요.');return}
   $('#logWarn').hidden=$('#logText').hidden=true;$('#logDone').hidden=false;$('#logUncheck').hidden=false;
@@ -749,13 +787,22 @@ $('#logCopy').onclick=async()=>{
 };
 $('#logUncheck').onclick=()=>{logNow.check(false);$('#logUncheck').hidden=$('#logDone').hidden=true};
 
+// 노션 열기: 주소는 리더가 한 번 넣고 팀 비밀번호 뒤 공유 저장소에서만 읽는다
+const isNotion=u=>u.length<=500&&/^https:\/\/([a-z0-9-]+\.)*notion\.(so|site|com)([\/?#]\S*)?$/i.test(u);
+function drawNotion(){
+  const url=db.notion||'';
+  for(const s of $$('.notion'))s.replaceChildren(isNotion(url)
+    ?el('a','노션 열기',{className:'btn',href:url,target:'_blank',rel:'noopener noreferrer'})
+    :el('span','리더가 노션 주소를 넣으면 열려요',{className:'small'}));
+}
+
 // 필수 항목 정하기는 리더에게만 보인다
 function leaderBox(me){
   const box=el('div',null,{className:'leader'});
   const link=(text,fn)=>button(text,'btn text',fn);
   if(!db.leader){box.append(link('내가 리더예요 (필수 항목 정하기)',()=>{if(confirm(me+' 님을 리더로 정할까요?'))send({type:'setLeader',name:me})}));return box}
   if(db.leader!==me){box.append(el('p','필수 항목은 리더 '+db.leader+' 님이 정해요.',{className:'small'}));return box}
-  box.append(link(setting?'필수 정하기 닫기':'필수 항목 정하기',()=>{setting=!setting;drawBoard()}));
+  box.append(link(setting?'리더 설정 닫기':'필수 항목·노션 주소 정하기',()=>{setting=!setting;drawBoard()}));
   if(!setting)return box;
   const add=(text,id)=>send({type:'addMust',by:me,text,each:mustEach,id:id||uid()});
   for(const m of db.musts){
@@ -767,6 +814,10 @@ function leaderBox(me){
   const picks=el('div',null,{className:'quick'});
   picks.append(...QUICK.filter(q=>!db.musts.some(m=>m.text===q)).map(q=>button('+ '+q,'',()=>add(q))));
   box.append(el('p','① 누가 하는지 고르고 ② 아래에서 누르거나 적어요',{className:'small'}),kind,picks,inputForm('must','필수로 할 일 적기','필수 지정',text=>add(text),'add'),
+    ...(notionReady?[el('p',db.notion?'노션 주소가 저장돼 있어요. 바꾸려면 새 주소를 넣으세요.':'팀 노션 주소를 한 번 붙여넣으면 모두에게 [노션 열기]가 보여요.',{className:'small'}),
+      inputForm('notion','https:// 로 시작하는 노션 주소','주소 저장',url=>{
+        if(!isNotion(url)){alert('https:// 로 시작하는 노션 주소만 넣을 수 있어요.');return}
+        send({type:'setNotion',by:me,url})},'add')]:[]),
     link('리더 그만두기',()=>{if(confirm('리더를 그만둘까요?'))send({type:'dropLeader',by:me})}));
   return box;
 }
@@ -867,7 +918,8 @@ ${lines(v('todos')).map(x=>'- [ ] '+x).join('\n')||'- [ ] '}
 - **언제:** ${v('next')}
 - **이야기할 것:** ${v('agenda')}
 `;
-  try{await navigator.clipboard.writeText(md);$('#copied').textContent='복사했어요. 노션에 붙여넣으세요.'}
+  if(goal&&!['rows','talk','done','todos'].some(v)){$('#copied').textContent='회의록 칸을 먼저 채워주세요.';return}
+  try{await navigator.clipboard.writeText(md);$('#copied').textContent='복사했어요! 노션에 붙여넣으세요 (Ctrl+V)';finishGoal()}
   catch(e){$('#copied').textContent='복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.'}
 };
 function drawDate(){const t=new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'});$('#date').textContent=t;$('#mdate').textContent=t}
