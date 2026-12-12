@@ -1,7 +1,9 @@
 // 할 일·팀 일정 저장소 (Google Apps Script). script.google.com 새 프로젝트에 붙여넣고
 // 아래 비밀번호를 바꾼 뒤: 배포 → 새 배포 → 웹 앱 (실행: 나, 액세스: 모든 사용자)
 // 바꾼 비밀번호는 GitHub 에 올리지 않는다.
-var TEAM_CODE = '여기를-팀-비밀번호로-바꾸기';
+// 비밀번호는 스크립트 속성 'code'(프로젝트 설정 → 스크립트 속성)에 넣어 두면
+// 이 파일을 새로 붙여넣어도 바뀌지 않는다. 속성이 없을 때만 아래 값을 쓴다.
+var TEAM_CODE = PropertiesService.getScriptProperties().getProperty('code') || '여기를-팀-비밀번호로-바꾸기';
 
 function doPost(e) {
   var body = JSON.parse(e.postData.contents);
