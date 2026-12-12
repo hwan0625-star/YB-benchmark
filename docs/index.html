@@ -90,6 +90,9 @@ input:focus,textarea:focus{border-color:var(--acc);outline:none}
 .who span{flex:1;height:6px;border-radius:999px;background:var(--bg);overflow:hidden}
 .who span i{display:block;height:100%;background:var(--acc)}.who.all span i{background:var(--ok)}
 .who small{flex:none;width:32px;text-align:right;font-size:13px;color:var(--sub)}
+/* 체크리스트 */
+.checklist{margin:8px 0 12px}.chk h2{margin:14px 0 4px;font-size:15px}.tag.grp{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;margin:0}.tag.grp.day{background:var(--acc-soft);color:var(--acc)}.tag.grp.week{background:#e7f6ec;color:var(--ok)}.tag.grp.month{background:#f1e9ff;color:#6b3fc4}
+.list.flat{max-height:none;overflow:visible;min-height:0}.chk-row label{align-items:flex-start;padding:10px 0}.chk-txt{display:flex;flex-direction:column;gap:2px;min-width:0}.chk-txt small{font-weight:400;font-size:13px;color:var(--sub);line-height:1.4}.chk-row a.btn{flex:none;min-height:44px;display:inline-flex;align-items:center;font-size:13px;padding:0 10px}.chk-row input{margin-top:2px}.chk-none{padding:10px 2px;margin:0}
 /* 필수 */
 .tag.must{background:#fff1e0;color:var(--late);margin-right:4px}
 .notion.big{margin-top:10px}.notion.big .btn{min-height:56px;font-size:18px}.nform{margin-top:8px}.nform .field{margin-bottom:8px;font-weight:600;font-size:13px}.nform input{width:100%;margin-top:4px}
@@ -729,15 +732,16 @@ function drawBoard(){
       quick.append(...left.map(q=>button('+ '+q,'',()=>{
         const id=uid();send({type:'add',who:me,text:q,id});
         openTask(me,q,id,v=>send({type:'toggle',id,done:v}),false)})));
-      if(!total)kids.push(empty('오늘 올릴 것이 아직 없어요','아래에서 골라 넣거나 직접 적어보세요.'));
+      const mustRow=m=>{
+        const done=mustDone(m,me), row=el('div',null,{className:'task'+(done?' done':'')}), label=el('label');
+        const check=v=>send({type:'mustToggle',id:m.id,me,done:v}), write=()=>openTask(me,m.text,m.id,check,done);
+        label.append(taskBox(m.text,done,check,write),el('span',m.text));
+        row.append(label,el('b',m.each?'필수':done?checked(m)[0]+' 완료':'필수 · 팀에서 한 번',{className:'tag must'}));
+        row.append(button(done?'고치기':'쓰기 ›','open',write));return row};
+      kids.push(checklist(me,must.map(mustRow)));
+      if(!mine.length){/* 직접 적은 할 일이 없으면 아래 목록은 만들지 않는다 */}
       else{
         const list=el('div',null,{className:'list'});
-        list.append(...must.map(m=>{
-          const done=mustDone(m,me), row=el('div',null,{className:'task'+(done?' done':'')}), label=el('label');
-          const check=v=>send({type:'mustToggle',id:m.id,me,done:v}), write=()=>openTask(me,m.text,m.id,check,done);
-          label.append(taskBox(m.text,done,check,write),el('span',m.text));
-          row.append(label,el('b',m.each?'필수':done?checked(m)[0]+' 완료':'필수 · 팀에서 한 번',{className:'tag must'}));
-          row.append(button(done?'고치기':'쓰기 ›','open',write));return row}));
         list.append(...mine.map(t=>{
           const row=el('div',null,{className:'task'+(t.done?' done':'')}), label=el('label');
           const check=v=>send({type:'toggle',id:t.id,done:v}), write=()=>openTask(me,t.text,t.id,check,!!t.done);
@@ -833,6 +837,41 @@ $('#logUncheck').onclick=()=>{logNow.check(false);$('#logUncheck').hidden=$('#lo
 
 // 노션 열기: 주소는 리더가 한 번 넣고 팀 비밀번호 뒤 공유 저장소에서만 읽는다
 const isNotion=u=>u.length<=500&&/^https:\/\/([a-z0-9-]+\.)*notion\.(so|site|com)([\/?#]\S*)?$/i.test(u);
+// 체크리스트: 항목은 미리 정해 두고 사용자는 체크만. 체크는 이 기기에 저장(기간이 바뀌면 새로 시작)
+const CHECK=[
+ ['must','과제/프로젝트 제출','LMS 과제/프로젝트 탭에서 내요. 미완성이어도 기한 안에 꼭 제출해요.',{href:'https://bootcamp-lms.spartaclub.kr/kant',name:'LMS 열기'}],
+ ['day','출석체크','매일 입실과 퇴실, 두 번 모두 체크해요.'],
+ ['day','Atani 퀴즈','하루 한 번 풀어요.'],
+ ['day','TIL','공부를 끝내며 하루를 마무리할 때 써요.'],
+ ['day','팀 회의록','회의가 끝나면 회의록을 써서 노션에 올려요.',{nk:'meet',name:'회의록 열기'}]];
+const CHK_GROUPS=[['must','필수',''],['day','매일','daily'],['week','주 1회','weekly'],['month','월 1회','monthly']];
+function periodKey(g){
+  const d=day();if(g==='day')return d;if(g==='month')return d.slice(0,7);
+  if(g==='week'){const t=new Date(d+'T00:00:00Z'),w=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-w);return t.toISOString().slice(0,10)}
+  return 'once';
+}
+function checklist(me,mustRows){
+  const box=el('div',null,{className:'checklist'});
+  CHK_GROUPS.forEach(([g,label,cls])=>{
+    const items=CHECK.map((c,i)=>[c,i]).filter(([c])=>c[0]===g);
+    const sec=el('section',null,{className:'chk'});
+    const h=el('h2');h.append(el('span',label,{className:'tag grp '+(g==='must'?'must':g)}));sec.append(h);
+    const rows=el('div',null,{className:'list flat'});
+    if(g==='must')rows.append(...mustRows);
+    for(const [c,i] of items){
+      const key='yb:chk:'+me+':'+i+':'+periodKey(g), done=!!store.get(key);
+      const row=el('div',null,{className:'task chk-row'+(done?' done':'')}),lab=el('label'),box2=el('input',null,{type:'checkbox',checked:done});
+      box2.onchange=e=>{store.set(key,e.target.checked?'1':'');drawBoard()};
+      const txt=el('div',null,{className:'chk-txt'});txt.append(el('span',c[1]),el('small',c[2]));
+      lab.append(box2,txt);row.append(lab);
+      const o=c[3];if(o){const href=o.href||(typeof notionUrl==='function'?notionUrl(o.nk):'');if(href)row.append(el('a',o.name+' ↗',{className:'btn open',href,target:'_blank',rel:'noopener noreferrer'}))}
+      rows.append(row);
+    }
+    if(!rows.children.length)rows.append(el('p','항목은 정해지는 대로 여기에 들어와요.',{className:'small chk-none'}));
+    sec.append(rows);box.append(sec);
+  });
+  return box;
+}
 const NK=[['log','개인 작업 일지'],['meet','회의록'],['plan','실험 계획서'],['compare','후보 모델 비교'],['questions','평가 질문']];
 const notionUrl=k=>{const l=(db.notionLinks||{})[k]||'',b=db.notion||'';return isNotion(l)?l:isNotion(b)?b:''};
 function drawNotion(){
@@ -852,7 +891,7 @@ function drawGo(){
   const copy=el('button','팀 사이트 주소 복사',{className:'btn',type:'button'});
   copy.onclick=()=>navigator.clipboard.writeText(location.href.split('#')[0]).then(()=>{copy.textContent='복사했어요!'},()=>{copy.textContent='복사하지 못했어요'}).then(()=>setTimeout(()=>{copy.textContent='팀 사이트 주소 복사'},2000));
   const kids=[
-    row(out('GitHub 저장소',GH),'코드·문서·결과 파일이 모두 여기 있어요.'),
+    row(out('GitHub 저장소',GH),'팀 저장소예요. ① 프로젝트 내려받기 ② 실험 결과 올리기 ③ 문서·계획서 보관에 써요.'),
     row(out('결과 올리는 화면',GH+'/upload/main/results'),'실험이 끝나면 results 폴더의 파일 2개를 끌어다 놓아요.'),
     row(out('Ollama 설치','https://ollama.com/download'),'내 컴퓨터에서 AI 모델을 돌리는 프로그램이에요. 주제가 정해진 뒤 한 번만.'),
     row(copy,'이 사이트 주소를 복사해서 팀 채팅에 붙여넣어요.'),
