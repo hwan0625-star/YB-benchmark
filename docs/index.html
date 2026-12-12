@@ -656,7 +656,7 @@ function drawSave(){
   const b=$('#save');
   b.className='pill-btn'+(!SYNC?'':message?' bad':' ok');
   b.lastElementChild.textContent=!SYNC?'이 기기에만 저장':message==='net'?'저장 못 했어요 · 다시 누르기':message==='code'?'비밀번호 필요':'팀과 함께 보는 중';
-  $('#tip').textContent=!SYNC?'아직 팀 공유 연결 전이에요. 체크한 내용은 이 기기에만 남고, 다른 팀원 화면에는 안 보여요.':'체크한 내용을 팀원 모두가 함께 봐요.';
+  $('#tip').textContent=!SYNC?'아직 팀 공유 연결 전이에요. 체크한 내용은 이 기기에만 남고, 다른 팀원 화면에는 안 보여요.':(message==='code'?'팀 비밀번호를 넣으면 팀과 함께 볼 수 있어요. 오늘 화면의 비밀번호 칸에 넣어주세요.':'체크한 내용을 팀원 모두가 함께 봐요.');
 }
 function tip(open){$('#tip').hidden=!open;$('#save').setAttribute('aria-expanded',open)}
 $('#first').ontoggle=()=>{if(!$('#first').open)store.set('yb:seen','1')};
