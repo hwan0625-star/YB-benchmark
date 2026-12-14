@@ -82,6 +82,20 @@ function apply(db, op) {
     if (op.type === 'edit' && text) { i.text = text; i.who = who; i.date = date; }
   });
   if (op.type === 'del') db.items = db.items.filter(function (i) { return i.id !== op.id; });
+  // 정리판: 주제 후보·아이디어·역할 글과 의견. 이름은 팀에 등록된 이름(별명)만 쓴다
+  db.posts = db.posts || [];
+  var isMe = db.members.indexOf(op.me) >= 0, ptitle = String(op.ptitle || '').trim().slice(0, 40), ptext = String(op.ptext || '').trim().slice(0, 300);
+  if (op.type === 'addPost' && isMe && ptitle && ['topic', 'idea', 'role'].indexOf(op.kind) >= 0 && db.posts.length < 80 && !db.posts.some(function (p) { return p.id === String(op.id); }))
+    db.posts.push({ id: String(op.id), who: op.me, kind: op.kind, title: ptitle, text: ptext, votes: [], replies: [], at: String(op.today || '') });
+  if (op.type === 'delPost') db.posts = db.posts.filter(function (p) { return p.id !== op.id || (p.who !== op.me && !lead); });
+  db.posts.forEach(function (p) {
+    if (p.id !== op.id) return;
+    if (op.type === 'editPost' && isMe && p.who === op.me && ptitle) { p.title = ptitle; p.text = ptext; }
+    if (op.type === 'votePost' && isMe) { p.votes = p.votes.filter(function (n) { return n !== op.me; }); if (op.on) p.votes.push(op.me); }
+    if (op.type === 'reply' && isMe && text && p.replies.length < 20 && !p.replies.some(function (r) { return r.id === String(op.rid); }))
+      p.replies.push({ id: String(op.rid), who: op.me, text: String(op.text || '').trim().slice(0, 200) });
+    if (op.type === 'delReply') p.replies = p.replies.filter(function (r) { return r.id !== op.rid || (r.who !== op.me && !lead); });
+  });
   // 끝낸 지 60일 지난 것만 정리
   if (op.today) {
     var old = new Date(Date.parse(op.today) - 60 * 86400000).toISOString().slice(0, 10);
