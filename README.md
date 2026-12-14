@@ -13,6 +13,8 @@
 | `src/01_ollama_chat.py` | 로컬 모델 호출·성능 측정 |
 | `src/02_cloud_chat.py` | Cloud 모델 호출 |
 | `docs/meetings/` | 회의록 템플릿과 작성 예시 |
+| `docs/HOWTO-add-content.md` | 사이트에 내용 추가하는 법 (1장) |
+| `docs/site-audit-2026-12-14.md` | 사이트 점검 기록 |
 | `data/questions.json` | 평가 질문 |
 | `results/` | 실험 기록과 채점 결과 |
 
