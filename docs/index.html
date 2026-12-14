@@ -852,9 +852,7 @@ const CHECK=[
  ['day','DQ(데일리 퀘스트) 제출','퀘스트 링크에서 풀고 제출까지 해야 인정돼요. 대시보드에 들어가기만 하면 안 돼요.'],
  ['day','TIL','공부를 끝내며 하루를 마무리할 때 써요.'],
  ['day','팀 노션 WBS(할 일 표) 진행 상태','WBS는 누가·무엇을·언제까지 하는지 쪼개 적은 할 일 표예요. 팀 노션 템플릿 기준 매일 갱신 항목인데, 우리 팀 노션에 있는지는 확인 필요.',{ask:true}],
- ['day','팀 회의록','회의가 끝나면 결정·담당자·후속 작업을 회의록에 써서 노션에 올려요.',{nk:'meet',name:'회의록 열기'}],
- ['month','출결 현황 확인','단위기간 출석률 50% 미만이거나 전체 결석률이 20%를 넘으면 제적될 수 있어요. 한 달에 한 번 확인해요.'],
- ['month','DQ 월간 럭키드로우','DQ 포인트 200P가 응모권 1장이 돼요. 응모권 화면 확인(선택, 확인 필요).',{ask:true}]];
+ ['day','팀 회의록','회의가 끝나면 결정·담당자·후속 작업을 회의록에 써서 노션에 올려요.',{nk:'meet',name:'회의록 열기'}]];
 const CHK_GROUPS=[['must','필수',''],['day','매일','daily'],['week','주 1회','weekly'],['month','월 1회','monthly']];
 function periodKey(g){
   const d=day();if(g==='day')return d;if(g==='month')return d.slice(0,7);
@@ -866,6 +864,7 @@ function checklist(me,mustRows){
   const box=el('div',null,{className:'checklist'});
   CHK_GROUPS.forEach(([g,label,cls])=>{
     const items=CHECK.map((c,i)=>[c,i]).filter(([c])=>c[0]===g);
+    if(!items.length&&g==='month')return;
     const sec=el('section',null,{className:'chk'});
     const h=el('h2');h.append(el('span',label,{className:'tag grp '+(g==='must'?'must':'g-'+g)}));sec.append(h);
     const rows=el('div',null,{className:'list flat'});
