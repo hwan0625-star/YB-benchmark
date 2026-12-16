@@ -96,6 +96,23 @@ function apply(db, op) {
       p.replies.push({ id: String(op.rid), who: op.me, text: String(op.text || '').trim().slice(0, 200) });
     if (op.type === 'delReply') p.replies = p.replies.filter(function (r) { return r.id !== op.rid || (r.who !== op.me && !lead); });
   });
+  // 공지판: 팀원 누구나 글·링크를 올리고 고정은 3개까지. 처음 한 번만 첫 공지를 넣는다
+  if (!db.notices) db.notices = [{ id: 'n-first', who: '운영', title: '12/17 주제 확정·튜터 승인에서 정할 것 4가지', text: '① 팀 이름 (지금은 GIFT PICK 후보)\n② 쇼핑몰 한 줄 소개 ("대상 × 기준" 모양)\n③ 카테고리 2~3개\n④ 튜터께 질문: 외부 AI API(Gemini 같은 것)를 서비스에 써도 되나요?\n\n자세한 내용은 팀 문서 › 오늘 회의에서 봐요. 모두 확정 전 초안이에요.', link: 'https://hwan0625-star.github.io/YB-benchmark/#docs/meet', pin: true, at: '2026-12-16' }];
+  var ntitle = String(op.ntitle || '').trim().slice(0, 40), ntext = String(op.ntext || '').trim().slice(0, 500), nlink = String(op.nlink || '').trim();
+  if (!/^https:\/\/[^\s<>"']{1,300}$/i.test(nlink)) nlink = '';
+  if (op.type === 'addNotice' && isMe && (ntitle || ntext) && !db.notices.some(function (n) { return n.id === String(op.id); })) {
+    if (db.notices.length >= 40) { var oldest = -1; db.notices.forEach(function (n, i) { if (oldest < 0 && !n.pin) oldest = i; }); if (oldest >= 0) db.notices.splice(oldest, 1); }
+    if (db.notices.length < 40) db.notices.push({ id: String(op.id), who: op.me, title: ntitle, text: ntext, link: nlink, pin: false, at: String(op.today || '') });
+  }
+  if (op.type === 'delNotice') db.notices = db.notices.filter(function (n) { return n.id !== op.id || !isMe || (n.who !== op.me && !lead); });
+  db.notices.forEach(function (n) {
+    if (n.id !== op.id || !isMe) return;
+    if (op.type === 'editNotice' && (n.who === op.me || lead) && (ntitle || ntext)) { n.title = ntitle; n.text = ntext; n.link = nlink; }
+    if (op.type === 'pinNotice') {
+      if (!op.on) n.pin = false;
+      else if (db.notices.filter(function (x) { return x.pin; }).length < 3) n.pin = true;
+    }
+  });
   // 끝낸 지 60일 지난 것만 정리
   if (op.today) {
     var old = new Date(Date.parse(op.today) - 60 * 86400000).toISOString().slice(0, 10);

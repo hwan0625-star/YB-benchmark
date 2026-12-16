@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GIFT PICK · AI 선물 추천 (시안)</title>
+<meta name="description" content="말로 상황을 알려주면 어울리는 선물을 골라 주는 선물 추천 시안">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f1b18'/%3E%3Cpath d='M16 8v16M8 16h16' stroke='%23d9533a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <button class="logo" id="logo" aria-label="처음 화면으로">GIFT<span>PICK</span></button>
+  <button class="mode" id="modeBtn" aria-label="AI 연결 설정"><i></i><span id="modeTxt">체험 모드</span></button>
+</header>
+
+<!-- 1. 첫 화면: AI 채팅 -->
+<main id="home">
+  <section class="hero">
+    <p class="eyebrow">AI 선물 상담</p>
+    <h1>어떤 선물을<br class="m"> 찾고 계세요?</h1>
+    <p class="sub">누구에게, 어떤 날, 예산을 말해 보세요.<br>대화하면 바로 아래 상품이 바뀌어요.</p>
+    <form class="ask" data-chat>
+      <label class="sr" for="homeInput">선물 요청</label>
+      <input id="homeInput" type="text" autocomplete="off" placeholder="예: 친구 집들이 선물, 3만 원 이하로">
+      <button class="go" type="submit">추천받기</button>
+    </form>
+    <div class="eg" id="examples"></div>
+  </section>
+  <section class="cats" aria-label="상황으로 둘러보기">
+    <h2>상황으로 둘러보기</h2>
+    <div class="cat-row" id="catTiles"></div>
+  </section>
+  <p class="foot">예시 상품 · 사진은 참고용 무료 이미지예요. 실제 판매 상품과 가격이 아닙니다.</p>
+</main>
+
+<!-- 2. 상품 + 채팅 -->
+<section id="shop" hidden>
+  <div id="left">
+    <nav class="tabs" id="tabs" aria-label="카테고리"></nav>
+    <div class="grid" id="grid"></div>
+
+    <!-- 카드뉴스 상세 -->
+    <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="상품 상세">
+      <div class="v-head"><div class="segs" id="segs"></div><button class="v-x" id="vClose" aria-label="닫기">×</button></div>
+      <div class="v-stage">
+        <button class="v-nav prev" id="vPrev" aria-label="이전">‹</button>
+        <div class="v-card" id="vCard"><div class="v-track" id="vTrack"></div></div>
+        <button class="v-nav next" id="vNext" aria-label="다음">›</button>
+      </div>
+    </div>
+  </div>
+
+  <aside id="chat" aria-label="AI 채팅">
+    <div class="c-head"><b>AI 상담</b><button id="dockToggle" class="dock-toggle" aria-expanded="false">대화 펼치기</button></div>
+    <p class="dock-last" id="dockLast"></p>
+    <div id="log" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <form class="ask small" data-chat>
+      <label class="sr" for="chatInput">메시지</label>
+      <input id="chatInput" type="text" autocomplete="off" placeholder="예: 이거 말고 다른 거 / 3만 원 이하만">
+      <button class="go" type="submit">보내기</button>
+    </form>
+  </aside>
+</section>
+
+<dialog id="dlg">
+  <h3>AI 연결</h3>
+  <p>Google AI Studio에서 만든 무료 키를 붙여 넣으면 문장을 제대로 알아듣는 Gemini로 바뀌어요. 키는 이 브라우저에만 저장돼요.<br>비워 두면 간단한 단어 찾기(체험 모드)로 움직여요.</p>
+  <input id="keyInput" type="password" autocomplete="off" placeholder="API 키">
+  <div class="row"><button class="btn" id="keyCancel" type="button">닫기</button><button class="btn dark" id="keySave" type="button">저장</button></div>
+</dialog>
+
+<!-- 키 파일: 있으면 window.GP_KEY 로 읽힘 (git 제외 파일, 없어도 동작) -->
+<script src="key.local.js" onerror="void 0"></script>
+<script src="products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
