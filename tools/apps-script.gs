@@ -96,6 +96,14 @@ function apply(db, op) {
       p.replies.push({ id: String(op.rid), who: op.me, text: String(op.text || '').trim().slice(0, 200) });
     if (op.type === 'delReply') p.replies = p.replies.filter(function (r) { return r.id !== op.rid || (r.who !== op.me && !lead); });
   });
+  // 주제 기획서: 칸마다 { v: 내용, by: 마지막 수정자, at: 날짜 }. base 가 지금 저장된 내용과 다르면
+  // (누가 먼저 고쳤으면) 저장하지 않는다. 덮어쓰려면 화면이 지금 저장된 내용을 base 로 다시 보낸다
+  db.plan = db.plan || {};
+  if (op.type === 'setPlan' && isMe && /^[A-Za-z0-9_]{1,24}$/.test(String(op.k || ''))) {
+    var pcur = db.plan[op.k], pv = pcur ? String(pcur.v) : '', pnew = String(op.v == null ? '' : op.v).slice(0, 2000);
+    if (pv === String(op.base == null ? '' : op.base) && pnew !== pv && (pcur || Object.keys(db.plan).length < 300))
+      db.plan[op.k] = { v: pnew, by: op.me, at: String(op.today || '') };
+  }
   // 끝낸 지 60일 지난 것만 정리
   if (op.today) {
     var old = new Date(Date.parse(op.today) - 60 * 86400000).toISOString().slice(0, 10);

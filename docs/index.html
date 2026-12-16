@@ -238,7 +238,8 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 .tpText{white-space:pre-wrap;line-height:1.6}.tpAct{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tpReply{font-size:14px;background:#f7f8fa;border-radius:8px;padding:6px 10px;display:flex;gap:4px;align-items:baseline}.tpX{margin-left:auto;border:0;background:none;min-width:32px;min-height:32px;cursor:pointer;color:var(--sub)}
 .tpRF{display:flex;gap:8px}.tpRF .btn{flex:none}
 /* 주제 기획 */
-.tpTop{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.tpTop .btn{flex:none}
+.tpTop{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.tpTop .btn{flex:none}.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.tpBy{font-size:12px;color:#667085;margin-top:3px;overflow-wrap:anywhere}.tpBy.bad{color:#b42318;font-weight:600}.tpCf{border:1px solid #f0b4ac;background:#fff4f2;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:4px;display:grid;gap:6px;color:#1a1a1a}.tpCf q{white-space:pre-wrap;overflow-wrap:anywhere}.tpCf .row{display:flex;gap:8px;flex-wrap:wrap}.tpT .tpBy{font-size:11px}
 .tpNote{background:var(--acc-soft);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin-bottom:12px}
 .tpMsg{min-height:20px;font-size:13px;color:var(--ok);font-weight:600;margin-bottom:8px}.tpMsg.bad{color:#b42318}
 #tpSeg{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
@@ -373,14 +374,13 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 
 <section data-page="topic">
 <h1>주제 기획</h1><a class="tpNote homeLink" href="#docs">GIFT PICK 팀 문서: 오늘 회의 · 진행 계획 · 역할표 · 정책 문서 ›</a><p class="lead">튜터가 준 기획서 양식이에요. 12/17(목)까지 튜터 승인을 받아요. 위 탭을 눌러 한 칸씩 채우세요.</p>
-<div id="tpBoardNote" class="tpNote" hidden>이 탭은 <b>팀원 모두가 같이 보는 곳</b>이에요. 팀 비밀번호가 필요해요. 다른 탭(기획서 양식)은 내 브라우저에만 저장돼요.</div>
-<div id="tpForm"><div class="tpNote">자동으로 공유되지 않아요. 팀원에게는 [전체 복사] 또는 [파일로 내보내기]로 보내요. (이 브라우저에만 저장돼요)</div>
-<div class="tpTop"><button class="btn main" id="tpCopy">전체 복사</button><button class="btn" id="tpExport">파일로 내보내기</button><button class="btn" id="tpImport">파일 가져오기</button><input type="file" id="tpFile" accept=".json,application/json" hidden></div>
+<div id="tpBoardNote" class="tpNote" hidden>이 탭은 <b>팀원 모두가 같이 보는 곳</b>이에요. 팀 비밀번호가 필요해요.</div>
+<div id="tpForm"><div class="tpTop"><button class="btn sm" id="tpCopy">전체 복사</button></div>
 <div class="tpMsg" id="tpMsg" role="status"></div></div>
 <div id="tpSeg" role="tablist" aria-label="기획서 단계"></div>
 <div class="card" id="tpBody"></div>
 <div class="tpNav"><button class="btn" id="tpPrev">‹ 이전</button><span class="small" id="tpStep"></span><button class="btn main" id="tpNext">다음 ›</button></div>
-<div class="tpFoot"><span class="small" id="tpSaved">입력하면 이 브라우저에 자동 저장돼요</span><button class="btn text" id="tpClear">모두 지우기</button></div>
+<div class="tpFoot"><span class="small" id="tpSaved" role="status">입력하면 자동으로 저장돼요</span></div>
 </section>
 
 <section data-page="docs">
@@ -1164,12 +1164,11 @@ ${lines(v('todos')).map(x=>'- [ ] '+x).join('\n')||'- [ ] '}
 function drawDate(){const t=new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'});$('#date').textContent=t;$('#mdate').textContent=t}
 addEventListener('focus',()=>{drawDate();send({type:'get'})});
 drawDate();drawCmd();show();drawSteps();drawBoard();loadFiles();send({type:'get'});
-/* ===== 주제 기획 (튜터 양식 그대로, 이 브라우저에만 저장) ===== */
+/* ===== 주제 기획 (튜터 양식 그대로, 팀 저장소에 자동 저장·공유) ===== */
 (()=>{
 const KEY='yb-topic-plan-v1';
 let P={};try{P=JSON.parse(store.get(KEY)||'{}')||{}}catch(e){P={}}
-const save=()=>{store.set(KEY,JSON.stringify(P));const s=$('#tpSaved');s.textContent='저장했어요 (이 브라우저에)';clearTimeout(save.t);save.t=setTimeout(()=>s.textContent='입력하면 이 브라우저에 자동 저장돼요',1800)};
-const NOTE='※ 이 내용은 자동으로 공유되지 않아요. 팀원에게는 [전체 복사] 또는 [파일로 내보내기]로 보내 주세요.';
+const save=()=>store.set(KEY,JSON.stringify(P));
 const EX={
  q:'<b>누가</b> 요리 초보 자취생 · <b>상황</b> 저녁에 집에서 뭘 해 먹을지 고를 때 · <b>불편</b> 레시피를 찾아도 재료가 너무 많고 비싸서 따라 하기 어렵다<br><b>한 문장</b> "요리 초보 자취생은 레시피를 찾아도 재료가 너무 많고 비싸서 따라 하기 어렵다."',
  m:'대형 레시피 앱: 레시피 수가 많음 / 너무 많아서 고르기 어려움, 초보용 구분이 약함<br>유튜브 요리 채널: 영상이라 따라 하기 쉬움 / 재료와 순서를 다시 보려면 영상을 돌려야 함<br>블로그 검색: 후기가 많음 / 광고가 섞여 있고 정보가 흩어져 있음<br><b>알게 된 것</b> 레시피는 많은데, 초보가 싸고 쉽게 할 수 있는 것만 골라 보기는 어렵다.',
@@ -1242,14 +1241,73 @@ const root=$('#tpBody'),seg=$('#tpSeg');
 seg.innerHTML=S.map((s,i)=>`<button data-i="${i}" role="tab">${s.tab}</button>`).join('');
 let cur=0;
 function load(){ $$('#tpBody [data-k]').forEach(e=>{const v=P[e.dataset.k];if(e.type==='checkbox')e.checked=v==='1';else if(e.type==='radio')e.checked=v===e.value;else e.value=v!=null?v:(e.dataset.def||'')}) }
-function go(i){cur=i;const s=S[i];root.innerHTML=`<h2>${s.h}</h2>`+body(s);load();const bd=!!s.board;$('#tpForm').hidden=bd;$('#tpBoardNote').hidden=!bd;if(bd)drawTP();
+function go(i){cur=i;const s=S[i];root.innerHTML=`<h2>${s.h}</h2>`+body(s);load();drawMarks();const bd=!!s.board;$('#tpForm').hidden=bd;$('#tpBoardNote').hidden=!bd;if(bd)drawTP();
  $$('#tpSeg button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
  $('#tpPrev').disabled=i===0;$('#tpNext').disabled=i===S.length-1;$('#tpStep').textContent=(i+1)+' / '+S.length;
  const on=$('#tpSeg .on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
  try{store.set('yb-topic-tab',String(i))}catch(e){}}
-root.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;P[k]=e.target.type==='checkbox'?(e.target.checked?'1':'0'):e.target.value;save()});
+root.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;P[k]=e.target.type==='checkbox'?(e.target.checked?'1':'0'):e.target.value;save();if(teamOn()&&!conflict[k]){clearTimeout(timers[k]);timers[k]=setTimeout(()=>{delete timers[k];flush(k)},900)}drawMarks()});
+root.addEventListener('focusout',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&timers[k]){clearTimeout(timers[k]);delete timers[k];flush(k);drawMarks()}});
 seg.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
 $('#tpPrev').onclick=()=>{go(cur-1);scrollTo(0,0)};$('#tpNext').onclick=()=>{go(cur+1);scrollTo(0,0)};
+
+/* 팀 자동 공유: 칸마다 팀 저장소(db.plan)에 저장. 남의 글을 조용히 덮어쓰지 않아요 */
+const BK='yb-topic-base-v1';let B={};try{B=JSON.parse(store.get(BK)||'{}')||{}}catch(e){B={}}
+const saveB=()=>store.set(BK,JSON.stringify(B));
+const conflict={},timers={};let busy=false;
+const val=k=>P[k]==null?'':String(P[k]);
+const teamOn=()=>!!SYNC&&message!=='code'&&(db.members||[]).includes(store.get('yb:me'))&&db.plan!==undefined;
+const pendOf=k=>pending.filter(o=>o.type==='setPlan'&&o.k===k);
+const hasPending=k=>pendOf(k).length>0;
+function flush(k){
+ if(!teamOn()||conflict[k])return;
+ const q=pendOf(k),base=q.length?q[q.length-1].v:(B[k]==null?'':B[k]);
+ if(val(k)===base)return;
+ send({type:'setPlan',k,v:val(k),base,me:store.get('yb:me')});
+}
+function setDom(k,v){$$('#tpBody [data-k="'+k+'"]').forEach(e=>{if(e.type==='checkbox')e.checked=v==='1';else if(e.type==='radio')e.checked=v===e.value;else e.value=v})}
+function reconcile(){
+ if(busy)return;busy=true;
+ try{
+  if(teamOn()){
+   const plan=db.plan||{};let changed=false;
+   new Set(Object.keys(plan).concat(Object.keys(P))).forEach(k=>{
+    if(!/^[A-Za-z0-9_]{1,24}$/.test(k))return;
+    const sv=plan[k]?String(plan[k].v):'',l=val(k),b=B[k]==null?'':B[k];
+    if(l===b){
+     delete conflict[k];
+     if(sv!==l&&!hasPending(k)&&!timers[k]){P[k]=sv;B[k]=sv;setDom(k,sv);changed=true}
+     return}
+    if(sv===l){B[k]=l;delete conflict[k];changed=true;return}
+    if(sv!==b){if(!hasPending(k)&&!timers[k])conflict[k]={v:sv,by:plan[k]?plan[k].by:''};return}
+    delete conflict[k];
+    if(!timers[k]&&!hasPending(k))flush(k);
+   });
+   if(changed){save();saveB()}
+  }
+ }finally{busy=false}
+ drawMarks();
+}
+const dstr=d=>d?String(d).slice(5).replace('-','/'):'';
+function overwrite(k,base){delete conflict[k];send({type:'setPlan',k,v:val(k),base,me:store.get('yb:me')})}
+function drawMarks(){
+ const plan=db.plan||{},on=teamOn(),done={};
+ let dirty=0,cf=0;
+ $$('#tpBody [data-k]').forEach(e=>{
+  const k=e.dataset.k;if(done[k])return;done[k]=1;
+  const anchor=e.type==='radio'?(e.closest('.tpRadio')||e):e.type==='checkbox'?(e.closest('label')||e):e;
+  let m=anchor.nextElementSibling;if(!m||!m.classList.contains('tpBy')||m.dataset.for!==k){m=el('div',null,{className:'tpBy'});m.dataset.for=k;anchor.after(m)}
+  const l=val(k),b=B[k]==null?'':B[k],pl=plan[k];
+  let sig,build;
+  if(on&&conflict[k]){cf++;const c=conflict[k];sig='c|'+c.v+'|'+c.by;build=()=>{m.className='tpBy';m.textContent='';const box=el('div',null,{className:'tpCf'});box.append(el('div',(c.by||'팀원')+' 님이 먼저 고쳤어요. 어느 쪽을 쓸까요?'),el('div','팀 글:'),el('q',c.v||'(빈 칸)'));const row=el('div',null,{className:'row'});row.append(el('button','팀 글 받기',{type:'button',className:'btn sm',onclick:()=>{P[k]=c.v;B[k]=c.v;delete conflict[k];save();saveB();setDom(k,c.v);drawMarks()}}),el('button','내 글로 덮어쓰기',{type:'button',className:'btn sm',onclick:()=>overwrite(k,c.v)}));box.append(row);m.append(box)}}
+  else if(l!==b){dirty++;const t=!on?'이 브라우저에만 저장됨':(hasPending(k)||timers[k])?'저장 중…':'아직 못 보냈어요 · 자동으로 다시 시도해요';sig='d|'+t;build=()=>{m.className='tpBy'+(on&&!hasPending(k)&&!timers[k]?' bad':'');m.textContent=t}}
+  else if(pl){const t='저장됨 · 마지막 수정 '+(pl.by||'')+(pl.at?' · '+dstr(pl.at):'');sig='s|'+t;build=()=>{m.className='tpBy';m.textContent=t}}
+  else{sig='e';build=()=>{m.className='tpBy';m.textContent=''}}
+  if(m.dataset.sig!==sig){m.dataset.sig=sig;build()}
+ });
+ const s=$('#tpSaved');if(!s)return;
+ s.textContent=!SYNC?'이 브라우저에만 저장돼요':message==='code'?'팀 비밀번호를 [오늘] 화면에 넣으면 팀과 자동으로 같이 보게 돼요 (그 전엔 이 브라우저에 저장)':!(db.members||[]).includes(store.get('yb:me'))?'[오늘] 화면에서 내 이름을 고르면 팀과 자동으로 같이 보게 돼요 (그 전엔 이 브라우저에 저장)':db.plan===undefined?'팀 저장소가 아직 새 버전이 아니에요. 리더가 새 버전을 배포하면 자동 공유돼요 (그 전엔 이 브라우저에 저장)':message==='net'?'저장 못 했어요 · [오늘] 화면 위 저장 표시를 눌러 다시 시도':cf?cf+'칸이 팀 글과 달라요 · 아래에서 골라 주세요':dirty?'저장 중…':'저장됨 · 팀과 같이 보는 중';
+}
 const g=k=>(P[k]||'').trim(), dash=v=>v||'';
 const ck=k=>P[k]==='1'?'[x]':'[ ]';
 function md(){
@@ -1268,18 +1326,13 @@ function md(){
  L.push('','튜터 피드백: '+g('feedback'),'');
  L.push('## 프로젝트 전까지 일정');tb(['날짜','할 일','완료'],SCHED.map((r,i)=>[r[0],r[1],P['sc'+i]==='1'?'완료':'']).concat([['12/23(수)','프로젝트 1일차 시작','']]));
  tb(['역할','이름'],ROLES5.map((r,i)=>[r,g('ro'+i)]));
- L.push(NOTE);return L.join('\n')}
+ return L.join('\n')}
 const msg=(t,bad)=>{const m=$('#tpMsg');m.textContent=t;m.className='tpMsg'+(bad?' bad':'')};
-$('#tpCopy').onclick=async()=>{try{await navigator.clipboard.writeText(md());msg('전체를 복사했어요. 노션이나 카톡에 붙여넣으세요 (Ctrl+V)')}catch(e){msg('복사하지 못했어요. 브라우저의 복사 권한을 확인하거나 [파일로 내보내기]를 써 주세요.',1)}};
-$('#tpExport').onclick=()=>{const b=new Blob([JSON.stringify({type:'yb-topic-plan',v:1,data:P},null,1)],{type:'application/json'}),a=el('a',null,{href:URL.createObjectURL(b),download:'yb-주제기획.json'});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);msg('파일을 내려받았어요. 팀원에게 보내 주세요.')};
-$('#tpImport').onclick=()=>$('#tpFile').click();
-$('#tpFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.type!=='yb-topic-plan'||typeof j.data!=='object'||!j.data)throw 0;if(Object.keys(P).some(k=>P[k])&&!confirm('지금 적어 둔 내용이 가져온 파일 내용으로 바뀌어요. 계속할까요?'))return;P={};Object.keys(j.data).forEach(k=>{if(/^[A-Za-z0-9_]{1,24}$/.test(k))P[k]=String(j.data[k]).slice(0,5000)});store.set(KEY,JSON.stringify(P));go(cur);msg('가져왔어요.')}catch(x){msg('주제 기획 파일이 아니에요. [파일로 내보내기]로 받은 .json 파일을 골라 주세요.',1)}};r.readAsText(f)};
-$('#tpClear').onclick=()=>{if(confirm('이 브라우저에 적어 둔 주제 기획 내용을 모두 지울까요? (되돌릴 수 없어요. 먼저 내보내기를 권장해요)')){P={};store.set(KEY,'{}');go(cur);msg('모두 지웠어요.')}};
-
+$('#tpCopy').onclick=async()=>{try{await navigator.clipboard.writeText(md());msg('전체를 복사했어요. 노션에 붙여넣으세요 (Ctrl+V)')}catch(e){msg('복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.',1)}};
 /* 팀 정리판: 공유 저장소(db.posts)를 읽고 쓴다 */
 const KIND={topic:'주제 후보',idea:'아이디어',role:'내 역할'};
 let view='kind',filt='all',postsReady=!SYNC;
-window.tpRefresh=()=>{if(S[cur].board&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))drawTP()};
+window.tpRefresh=()=>{reconcile();if(S[cur].board&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))drawTP()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function drawTP(){
  const box=$('#tpBoard');if(!box)return;
@@ -1325,7 +1378,7 @@ function drawTP(){
  if(view==='kind')Object.keys(KIND).forEach(k=>{const g=list.filter(p=>p.kind===k);if(!g.length)return;box.append(el('h3',KIND[k]+' '+g.length));(k==='topic'?g.slice().sort((a,b)=>(b.votes||[]).length-(a.votes||[]).length):g).forEach(p=>box.append(card(p)))});
  else members.forEach(m=>{const g=list.filter(p=>p.who===m);if(g.length){box.append(el('h3',m+' 님'));g.forEach(p=>box.append(card(p)))}});
 }
-go(Math.min(S.length-1,Math.max(0,+store.get('yb-topic-tab')||0)));
+go(Math.min(S.length-1,Math.max(0,+store.get('yb-topic-tab')||0)));reconcile();
 })();
 </script>
 </body>
