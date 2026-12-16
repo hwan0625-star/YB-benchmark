@@ -258,10 +258,7 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 .tpNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:20px}.tpNav .btn:disabled{opacity:.4;cursor:default}
 .tpFoot{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .dg .card{margin-bottom:12px}.dg h3{font-size:15px;margin:20px 0 8px}.dg code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px}.dl{margin:8px 0;padding-left:20px;display:grid;gap:6px}.dq h2{margin-bottom:4px}.dg .tpT{min-width:0}.dg .tpT th,.dg .tpT td{padding:6px 8px}.dg .tpEx{background:#fff;margin-top:8px}.dg .tpEx>summary{min-height:44px}.dg .tpScroll{margin:8px 0}#docTabs{overflow-x:auto}.homeLink{display:block;margin-bottom:12px}
-.nb{grid-column:1/-1;padding:16px 20px}.nbHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.nbHead h2{margin:0}.nbBtns{display:flex;flex-wrap:wrap;gap:8px}.nbBtns .btn{min-height:40px}
-.nbItem{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;display:grid;gap:6px}.nbItem.pin{background:var(--acc-soft);border-color:transparent}.nbTop{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}.nbPin{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--acc);color:#fff}.nbText{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:15px}.nbLink{font-weight:600;color:var(--acc);overflow-wrap:anywhere}.nbAct{display:flex;flex-wrap:wrap;gap:6px}.nbAct .btn{min-height:36px;padding:0 12px;font-size:13px}
-.nbForm{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.nbForm input,.nbForm textarea{border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;min-height:44px;width:100%}.nbForm textarea{min-height:90px}.nbRow{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:900px){nav a.dsk{display:none}.nb{order:-3;padding:14px;margin-bottom:8px}}
+@media(max-width:900px){nav a.dsk{display:none}}
 </style>
 </head>
 <body>
@@ -276,7 +273,6 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 <a href="#help" data-nav="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.3-1 .8-1 1.7M12 17v.5"/></svg>역할</a>
 <a href="#topic" data-nav="topic"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-3.5 10.9V17h7v-3.1A6 6 0 0012 3zM9.5 20.5h5"/></svg>주제 기획</a>
 <a href="#docs" data-nav="docs" class="dsk"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM9 11h6M9 15h6"/></svg>팀 문서</a>
-<a href="giftpick/index.html" target="_blank" rel="noopener" class="dsk"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/></svg>시안</a>
 <a href="#go" data-nav="go"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>바로가기</a>
 </nav>
 <div class="meta"><span class="date" id="date"></span><button class="pill-btn" id="save" aria-expanded="false"><i></i><span></span></button><div class="tip" id="tip" hidden></div></div>
@@ -286,7 +282,6 @@ pre{background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1
 <section class="home" data-page="home" data-tab="todo">
 <div class="mobile-only"><h1>오늘 올릴 것</h1><p class="small" id="mdate"></p></div>
 <a class="tpNote homeLink" href="#docs">12/17 회의에서 정할 것 5가지 보기 ›</a>
-<div class="card nb" id="nb"><div class="nbHead"><h2>공지판</h2><span class="nbBtns"><a class="btn" href="#docs">팀 문서 ›</a><a class="btn" href="giftpick/index.html" target="_blank" rel="noopener">GIFT PICK 시안 (체험) ›</a></span></div><div id="nbBody"></div></div>
 <div class="seg" id="seg"><button data-t="todo" class="on">내 할 일</button><button data-t="team">팀 현황</button><button data-t="steps">6단계</button></div>
 <details class="card first" id="first"><summary>처음이세요? 3줄 사용법</summary><ol><li>팀 비밀번호를 넣고, 이름을 한 번 적어요.</li><li>매일 '개인 작업 일지'를 눌러 칸을 채우고 [복사하기] → 노션에 붙여넣기. 복사하면 저절로 체크돼요.</li><li>일지의 '내일 할 일'은 [내일 할 일 넣기] 버튼을 누르면 내일 목록에 들어가요.</li></ol></details>
 <div class="card check" id="board"></div>
@@ -720,23 +715,6 @@ function apply(db, op) {
       p.replies.push({ id: String(op.rid), who: op.me, text: String(op.text || '').trim().slice(0, 200) });
     if (op.type === 'delReply') p.replies = p.replies.filter(function (r) { return r.id !== op.rid || (r.who !== op.me && !lead); });
   });
-  // 공지판: 팀원 누구나 글·링크를 올리고 고정은 3개까지. 처음 한 번만 첫 공지를 넣는다
-  if (!db.notices) db.notices = [{ id: 'n-first', who: '운영', title: '12/17 주제 확정·튜터 승인에서 정할 것 4가지', text: '① 팀 이름 (지금은 GIFT PICK 후보)\n② 쇼핑몰 한 줄 소개 ("대상 × 기준" 모양)\n③ 카테고리 2~3개\n④ 튜터께 질문: 외부 AI API(Gemini 같은 것)를 서비스에 써도 되나요?\n\n자세한 내용은 팀 문서 › 오늘 회의에서 봐요. 모두 확정 전 초안이에요.', link: 'https://hwan0625-star.github.io/YB-benchmark/#docs/meet', pin: true, at: '2026-12-16' }];
-  var ntitle = String(op.ntitle || '').trim().slice(0, 40), ntext = String(op.ntext || '').trim().slice(0, 500), nlink = String(op.nlink || '').trim();
-  if (!/^https:\/\/[^\s<>"']{1,300}$/i.test(nlink)) nlink = '';
-  if (op.type === 'addNotice' && isMe && (ntitle || ntext) && !db.notices.some(function (n) { return n.id === String(op.id); })) {
-    if (db.notices.length >= 40) { var oldest = -1; db.notices.forEach(function (n, i) { if (oldest < 0 && !n.pin) oldest = i; }); if (oldest >= 0) db.notices.splice(oldest, 1); }
-    if (db.notices.length < 40) db.notices.push({ id: String(op.id), who: op.me, title: ntitle, text: ntext, link: nlink, pin: false, at: String(op.today || '') });
-  }
-  if (op.type === 'delNotice') db.notices = db.notices.filter(function (n) { return n.id !== op.id || !isMe || (n.who !== op.me && !lead); });
-  db.notices.forEach(function (n) {
-    if (n.id !== op.id || !isMe) return;
-    if (op.type === 'editNotice' && (n.who === op.me || lead) && (ntitle || ntext)) { n.title = ntitle; n.text = ntext; n.link = nlink; }
-    if (op.type === 'pinNotice') {
-      if (!op.on) n.pin = false;
-      else if (db.notices.filter(function (x) { return x.pin; }).length < 3) n.pin = true;
-    }
-  });
   // 끝낸 지 60일 지난 것만 정리
   if (op.today) {
     var old = new Date(Date.parse(op.today) - 60 * 86400000).toISOString().slice(0, 10);
@@ -749,7 +727,7 @@ function apply(db, op) {
 const day=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
 let db=JSON.parse(store.get('yb:board')||'{}'), message='';
 // 서버가 필수 항목을 아는 새 버전일 때만 필수 기능을 보여준다
-let ready=!SYNC, notionReady=!SYNC, linksReady=!SYNC, noticeReady=!SYNC;
+let ready=!SYNC, notionReady=!SYNC, linksReady=!SYNC;
 // 팀 공유: 못 보낸 변경은 남겨 두었다가 순서대로 다시 보낸다(요청은 한 번에 하나씩)
 const pending=JSON.parse(store.get('yb:pending')||'[]');
 const savePending=()=>store.set('yb:pending',JSON.stringify(pending));
@@ -767,7 +745,7 @@ async function sync(){
       const r=await (await fetch(SYNC,{method:'POST',body:JSON.stringify({code:store.get('yb:code'),op})})).json();
       if(r.error){message='code';badCode=!!store.get('yb:code');break}
       if(op===pending[0]){pending.shift();savePending()}
-      ready=!!r.db.musts;notionReady=r.db.notion!==undefined;linksReady=r.db.notionLinks!==undefined;noticeReady=r.db.notices!==undefined;db=pending.reduce((d,o)=>apply(d,o),r.db);message='';
+      ready=!!r.db.musts;notionReady=r.db.notion!==undefined;linksReady=r.db.notionLinks!==undefined;db=pending.reduce((d,o)=>apply(d,o),r.db);message='';
     }while(pending.length);
   }catch(e){message='net'}
   drawBoard();
@@ -813,69 +791,8 @@ function inputForm(kind,placeholder,label,onText,cls){
   return f;
 }
 const addName=n=>{adding=false;n=n.slice(0,12).trim();store.set('yb:me',n);send({type:'addMember',name:n})};
-// 공지판: 팀 저장소(db.notices)를 읽고 쓴다. 서버가 새 버전이 아니면 읽기 전용 첫 공지만 보인다
-const NSEED={id:'n-first',who:'운영',title:'12/17 주제 확정·튜터 승인에서 정할 것 4가지',text:'① 팀 이름 (지금은 GIFT PICK 후보)\n② 쇼핑몰 한 줄 소개 ("대상 × 기준" 모양)\n③ 카테고리 2~3개\n④ 튜터께 질문: 외부 AI API(Gemini 같은 것)를 서비스에 써도 되나요?\n\n자세한 내용은 팀 문서 › 오늘 회의에서 봐요. 모두 확정 전 초안이에요.',link:'https://hwan0625-star.github.io/YB-benchmark/#docs/meet',pin:true,at:'2026-12-16'};
-let nComposing=false, nEditId='', nAll=false;
-const nDraft={t:'',x:'',l:''};
-const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function drawNotice(){
-  const box=$('#nbBody');if(!box)return;
-  const a=document.activeElement;if(box.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))return;
-  box.textContent='';
-  if(SYNC&&message==='code'){box.append(el('p','아래 칸에 팀 비밀번호를 넣으면 공지가 보여요.',{className:'small'}));return}
-  const members=db.members||[], me=members.includes(store.get('yb:me'))?store.get('yb:me'):'';
-  const live=!SYNC||noticeReady, all=live&&db.notices?db.notices:[NSEED];
-  const list=all.map((n,i)=>[n,i]).sort((x,y)=>(y[0].pin?1:0)-(x[0].pin?1:0)||y[1]-x[1]).map(x=>x[0]);
-  if(!live)box.append(el('p','공지판 저장소가 아직 새 버전이 아니에요. 리더가 "팀 저장소 새 버전 배포"를 하면 글을 쓸 수 있어요. (그 전에는 첫 공지만 보여요)',{className:'tpMsg bad'}));
-  else if(!me)box.append(el('p','아래 [오늘 올릴 것]에서 내 이름을 고르면 글을 쓸 수 있어요.',{className:'small'}));
-  else{
-    const bar=el('div',null,{className:'nbRow'});
-    if(!nComposing)bar.append(el('button','+ 공지 쓰기',{type:'button',className:'btn main',onclick:()=>{nComposing=true;nEditId='';nDraft.t=nDraft.x=nDraft.l='';drawNotice()}}));
-    box.append(bar);
-    if(nComposing){
-      const f=el('form',null,{className:'nbForm'});
-      const t=el('input',null,{type:'text',maxLength:40,placeholder:'제목 (40자까지)',ariaLabel:'제목',value:nDraft.t});
-      const x=el('textarea',null,{maxLength:500,placeholder:'내용 (500자까지). 사진은 올릴 수 없어요 — 링크로 붙여 주세요.',ariaLabel:'내용',value:nDraft.x});
-      const l=el('input',null,{type:'url',maxLength:300,placeholder:'링크 (https:// 로 시작, 없으면 비움)',ariaLabel:'링크',value:nDraft.l});
-      t.oninput=()=>nDraft.t=t.value;x.oninput=()=>nDraft.x=x.value;l.oninput=()=>nDraft.l=l.value;
-      const row=el('div',null,{className:'nbRow'});
-      row.append(el('button',nEditId?'고치기 저장':'올리기',{type:'submit',className:'btn main'}),el('button','취소',{type:'button',className:'btn text',onclick:()=>{nComposing=false;nEditId='';drawNotice()}}));
-      f.append(el('div',me+' 님으로 '+(nEditId?'고쳐요':'올려요')+' · 비밀번호·실명·연락처는 쓰지 마세요 (공개 사이트예요)',{className:'small'}),t,x,l,row);
-      f.onsubmit=e=>{e.preventDefault();
-        const link=nDraft.l.trim();
-        if(!nDraft.t.trim()&&!nDraft.x.trim())return;
-        if(link&&!/^https:\/\/\S+$/i.test(link)){alert('링크는 https:// 로 시작해야 해요.');return}
-        send(nEditId?{type:'editNotice',id:nEditId,me,by:me,ntitle:nDraft.t,ntext:nDraft.x,nlink:link}:{type:'addNotice',id:nid(),me,ntitle:nDraft.t,ntext:nDraft.x,nlink:link});
-        nComposing=false;nEditId='';nDraft.t=nDraft.x=nDraft.l='';drawNotice()};
-      box.append(f);
-    }
-  }
-  const shown=nAll?list:list.slice(0,4);
-  if(!shown.length)box.append(el('p','아직 공지가 없어요.',{className:'small'}));
-  const pins=list.filter(n=>n.pin).length;
-  shown.forEach(n=>{
-    const c=el('article',null,{className:'nbItem'+(n.pin?' pin':'')}), top=el('div',null,{className:'nbTop'});
-    if(n.pin)top.append(el('span','고정',{className:'nbPin'}));
-    if(n.title)top.append(el('b',n.title));
-    top.append(el('span',n.who+' 님'+(n.at?' · '+n.at.slice(5).replace('-','/'):''),{className:'small'}));
-    c.append(top);
-    if(n.text)c.append(el('p',n.text,{className:'nbText'}));
-    if(n.link&&/^https:\/\/\S+$/i.test(n.link)){let host=n.link;try{host=new URL(n.link).host}catch(e){}c.append(el('a','링크 열기 ›  '+host,{className:'nbLink',href:n.link,target:'_blank',rel:'noopener noreferrer'}))}
-    if(live&&me){
-      const act=el('div',null,{className:'nbAct'});
-      if(n.pin||pins<3)act.append(el('button',n.pin?'고정 풀기':'고정',{type:'button',className:'btn',onclick:()=>send({type:'pinNotice',id:n.id,me,on:!n.pin})}));
-      if(n.who===me||db.leader===me){
-        act.append(el('button','고치기',{type:'button',className:'btn',onclick:()=>{nComposing=true;nEditId=n.id;nDraft.t=n.title||'';nDraft.x=n.text||'';nDraft.l=n.link||'';drawNotice();const f=$('.nbForm');f&&f.scrollIntoView({block:'center'})}}),
-          el('button','지우기',{type:'button',className:'btn text',onclick:()=>{if(confirm('이 공지를 지울까요?'))send({type:'delNotice',id:n.id,me,by:me})}}));
-      }
-      c.append(act);
-    }
-    box.append(c);
-  });
-  if(list.length>4)box.append(el('button',nAll?'접기':'이전 공지 '+(list.length-4)+'개 더 보기',{type:'button',className:'btn text',onclick:()=>{nAll=!nAll;drawNotice()}}));
-}
 function drawBoard(){
-  drawSave();drawPlan();drawNotice();window.tpRefresh&&tpRefresh();
+  drawSave();drawPlan();window.tpRefresh&&tpRefresh();
   if(!store.get('yb:seen')&&!store.get('yb:me'))$('#first').open=true;
   const box=$('#board'), members=db.members||[], focused=document.activeElement&&document.activeElement.dataset.k2;
   let me=store.get('yb:me');if(!members.includes(me))me='';
